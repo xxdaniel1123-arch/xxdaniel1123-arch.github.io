@@ -258,7 +258,10 @@ function syncDeviceProfile() {
 syncDeviceProfile();
 window.addEventListener('resize', syncDeviceProfile);
 
-const sound = new Soundscape();
+const bgm = document.getElementById('bgm');
+const sound = new Soundscape({ bgmElement: bgm, bgmVolume: 0.62 });
+window.__NOEL__.sound = sound;
+window.__NOEL__.bgm = bgm;
 
 let gesture = null;
 try {
@@ -842,12 +845,12 @@ btnSound.addEventListener('click', async () => {
   const on = await sound.toggle();
   btnSound.setAttribute('aria-pressed', on ? 'true' : 'false');
   if (on) {
-    btnSound.textContent = '♪ 音效开';
+    btnSound.textContent = '♪ 音乐开';
     sound.chime('night');
-    showToast('🎵 音效已开启 · 雪夜钢琴、风铃和手势提示音', 2400);
+    showToast('🎵 正在播放《赴空的信》— 胡茄子', 2600);
   } else {
-    btnSound.textContent = '♪ 音效';
-    showToast('音效已关闭');
+    btnSound.textContent = '♪ 音乐';
+    showToast('音乐已暂停');
   }
 });
 
