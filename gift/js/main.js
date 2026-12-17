@@ -801,7 +801,10 @@ function finishIntro(skipped = false) {
   updateHud();
   if (!App.welcomed) {
     App.welcomed = true;
-    setTimeout(() => { if (App.mode === 'compact') showToast(getWelcomeToast(GIFT), 4200); }, 1300);
+  setTimeout(() => {
+    // 如果访客已经先点了「♪ 音乐」，别让晚到的欢迎提示把音乐确认挤掉。
+    if (App.mode === 'compact' && btnSound.getAttribute('aria-pressed') !== 'true') showToast(getWelcomeToast(GIFT), 4200);
+  }, 1300);
   }
   sound.chime('star');
 }
