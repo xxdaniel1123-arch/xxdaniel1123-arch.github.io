@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="aurora">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#040b12">
+  <meta name="description" content="NOEL · 星愿圣诞 — 用真实手势点亮一棵星愿圣诞树，翻开藏在树上的回忆和一封只写给你的信。">
+  <title>星愿圣诞 · NOEL</title>
+  <base href="/gift/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='82' font-size='88'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://jsd.onmicrosoft.cn" crossorigin>
+  <link rel="dns-prefetch" href="https://jsd.onmicrosoft.cn">
+  <link rel="dns-prefetch" href="https://gcore.jsdelivr.net">
+  <link rel="dns-prefetch" href="https://fastly.jsdelivr.net">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-mode="intro">
+
+  <!-- ───────── Sky backdrop (DOM / CSS, sits under the WebGL canvas) ───────── -->
+  <div id="sky" aria-hidden="true">
+    <div class="sky-base"></div>
+    <div class="aurora a1"></div>
+    <div class="aurora a2"></div>
+    <div class="aurora a3"></div>
+    <div class="greet-light"></div>
+    <svg id="forest" viewBox="0 0 1920 360" preserveAspectRatio="none"></svg>
+    <div class="ground-glow"></div>
+    <div class="vignette"></div>
+    <div class="grain"></div>
+  </div>
+  <canvas id="evergreenCanvas" aria-hidden="true"></canvas>
+  <canvas id="scene" aria-label="互动粒子圣诞树"></canvas>
+  <canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+  <!-- ───────── Top bar ───────── -->
+  <header id="topbar" class="topbar">
+    <div class="topbar-spacer" aria-hidden="true"></div>
+    <div class="tagline">A Little Magic, A Lot of Memories.</div>
+    <div class="top-right">
+      <button class="pill ghost" id="btnHelp" type="button" title="玩法与隐私说明">？ 玩法</button>
+      <span class="pill memcount" title="当前挂在树上的照片数量"><span class="mc-ico" aria-hidden="true">▧</span> <b id="memCount">8</b> 张记忆</span>
+    </div>
+  </header>
+
+  <!-- ───────── Top-left mode HUD (keeps the "Galaxy explosion" language of ref 1) ───────── -->
+  <section id="hud" aria-label="当前模式">
+    <div class="mode-chip" id="modeChip"><i class="diamond" aria-hidden="true">◆</i><span id="modeName">COMPACT MODE</span><span id="modeSub"></span></div>
+    <div class="expansion" id="expansion">
+      <div class="exp-top"><span>Expansion</span><b id="expVal">0%</b></div>
+      <div class="exp-bar"><i id="expFill"></i></div>
+    </div>
+  </section>
+
+  <!-- ───────── Handwritten title (refs 2 & 3) ───────── -->
+  <div id="scriptTitle" class="script-title" aria-hidden="true"><span id="scriptTitleSpan">Merry Christmas</span></div>
+
+  <!-- ───────── Side letter (ref 2) ───────── -->
+  <aside id="letter" class="side-letter">
+    <div class="letter-rule"></div>
+    <p class="letter-to">TO: <b id="letterTo"></b></p>
+    <div id="letterBody"></div>
+    <span class="letter-sign" id="letterSign"></span>
+  </aside>
+
+  <!-- ───────── Greeting overlay for V-sign mode (ref 1) ───────── -->
+  <section id="wishOverlay" class="wish-overlay" aria-live="polite">
+    <div class="wish-cards" id="wishCards" aria-hidden="true"></div>
+    <div class="wish-text" id="wishText">
+      <div class="wish-main" id="wishMain"></div>
+      <div class="wish-sub" id="wishSub"></div>
+    </div>
+  </section>
+
+  <!-- ───────── Toast ───────── -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ───────── Intro skip ───────── -->
+  <div id="introWhisper" class="intro-whisper" aria-hidden="true"></div>
+  <button id="introSkip" class="intro-skip" type="button">跳过开场 <span aria-hidden="true">›</span></button>
+
+  <!-- ───────── Bottom gesture guide ───────── -->
+  <footer id="guide" class="guide" role="group" aria-label="手势指南（左右滑动查看，也可以直接点击按钮操作）">
+    <div class="guide-title"><span>Gesture</span><span>guide</span></div>
+    <button class="guide-item" type="button" data-act="open" title="张开手掌，或点击这里展开星河">
+      <span class="g-icon" aria-hidden="true">🖐</span>
+      <span class="g-text"><b>Open your hand</b><small>张开手掌 · 星河盛放</small></span>
+    </button>
+    <button class="guide-item" type="button" data-act="fist" title="握拳，或点击这里收拢成树">
+      <span class="g-icon" aria-hidden="true">✊</span>
+      <span class="g-text"><b>Make a fist</b><small>握拳 · 收拢成树</small></span>
+    </button>
+    <button class="guide-item" type="button" data-act="back" title="手背朝镜头，或点击这里旋转极光">
+      <span class="g-icon" aria-hidden="true">🤚</span>
+      <span class="g-text"><b>Back of hand</b><small>手背 · 极光旋雪</small></span>
+    </button>
+    <button class="guide-item" type="button" data-act="v" title="比一个 V，或点击这里打开祝福">
+      <span class="g-icon" aria-hidden="true">✌</span>
+      <span class="g-text"><b>Show a V sign</b><small>比 V · 打开 / 切换祝福</small></span>
+    </button>
+    <button class="guide-item" type="button" data-act="pinch" title="拇指和食指捏合，或点击这里提取一张记忆">
+      <span class="g-icon" aria-hidden="true">🤏</span>
+      <span class="g-text"><b>Pinch</b><small>捏合 · 提取一张记忆</small></span>
+    </button>
+    <button class="guide-item" type="button" data-act="swipe" title="手掌横向划过，或点击这里切换照片">
+      <span class="g-icon" aria-hidden="true">⇄</span>
+      <span class="g-text"><b>Swipe</b><small>挥手 · 切换一张照片</small></span>
+    </button>
+  </footer>
+  <div id="guideDots" class="guide-dots" aria-hidden="true"></div>
+
+  <!-- ───────── Contextual bottom-center dock (populated by JS) ───────── -->
+  <div id="dock" class="dock" role="toolbar" aria-label="情景操作"></div>
+
+  <!-- ───────── Bottom-right control cluster ───────── -->
+  <aside id="rightCtl" class="right-ctl">
+    <div class="theme-switch" id="themeSwitch" role="group" aria-label="配色主题">
+      <button type="button" data-theme="rose">玫瑰星河</button>
+      <button type="button" data-theme="aurora" class="active">极光烟花</button>
+      <button type="button" data-theme="pine">松雪鎏金</button>
+    </div>
+    <button id="uploadBtn" class="upload-btn" type="button" title="上传你自己的照片（JPG / PNG / WebP，可多选）">
+      <span class="up-ico" aria-hidden="true">▧</span>
+      <span class="up-text"><b>Upload photos</b><small>JPG、PNG 或 WebP · 可多选</small></span>
+    </button>
+    <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp" multiple hidden>
+    <div class="mini-actions">
+      <button id="btnReplay" type="button" title="重播开场动画 (R)">↻ 重播</button>
+      <button id="btnSound" type="button" title="开启 / 关闭音效 (S)" aria-pressed="false">♪ 音效</button>
+      <button id="btnFull" type="button" title="全屏 / 退出全屏" aria-label="全屏">⛶</button>
+    </div>
+  </aside>
+
+  <!-- ───────── Live camera card, bottom-left (ref 1's signature) ───────── -->
+  <aside id="cameraCard" class="camera-card" aria-label="手势摄像头">
+    <div class="cam-frame" id="camFrame">
+      <video id="camVideo" autoplay muted playsinline></video>
+      <canvas id="camOverlay" aria-hidden="true"></canvas>
+      <button id="camStop" class="cam-stop" type="button" title="关闭摄像头（释放权限立即停止画面）" aria-label="关闭摄像头">✕</button>
+      <div class="cam-idle" id="camIdle">
+        <div class="cam-idle-glyph" aria-hidden="true">✋</div>
+        <button id="camEnable" class="cam-enable" type="button">开启手势摄像头</button>
+        <small>画面只在本机处理 · 不上传</small>
+      </div>
+      <div class="cam-private" id="camPrivate">ON-DEVICE</div>
+    </div>
+    <div class="cam-meta">
+      <div class="cam-row"><span class="dot" id="camDot"></span><span id="camStatus">Camera off</span><span class="cam-note">只在本机处理</span></div>
+      <div class="cam-row second"><span id="handStatus">开启后即可隔空控树</span><span id="gestureChip" class="gchip">No gesture</span></div>
+    </div>
+    <div class="cam-progress" id="camProgress" aria-hidden="true"><i id="camProgressFill"></i></div>
+  </aside>
+
+  <!-- ───────── Help / privacy modal ───────── -->
+  <div id="helpModal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-card">
+      <button id="helpClose" class="modal-x" type="button" aria-label="关闭">×</button>
+      <div class="eyebrow">HOW TO PLAY</div>
+      <h2 id="helpTitle">隔空点亮你的<span class="hl">星愿圣诞树</span></h2>
+      <p class="lead">把一只手自然地举到摄像头前（保持 50–70 cm 距离，光线充足更好）。镜头自动识别 6 种手势，屏幕左下角会实时显示识别结果——就像参考里的「左下角」，那是整个魔法的手势开关。</p>
+      <p class="lead theme-lead"><b>三种画风，各有魔法：</b><span class="t-rose">玫瑰星河</span>里花瓣随掌心盛开，<span class="t-aurora">极光烟花</span>里星屑化作极光与焰火，<span class="t-pine">松雪鎏金</span>里实体松树披着暖金灯火、随你转动——同一个手势，三场不同的梦。</p>
+      <div class="help-grid">
+        <div class="help-cell"><span class="hc-ico">🖐</span><div><b>张开手掌</b><small>展开星河（Open palm）</small></div></div>
+        <div class="help-cell"><span class="hc-ico">✊</span><div><b>握拳</b><small>收拢成树（Fist）</small></div></div>
+        <div class="help-cell"><span class="hc-ico">🤚</span><div><b>手背朝镜头</b><small>极光旋雪（Back of hand）</small></div></div>
+        <div class="help-cell"><span class="hc-ico">✌</span><div><b>比 V</b><small>打开 / 切换祝福（Greeting）</small></div></div>
+        <div class="help-cell"><span class="hc-ico">🤏</span><div><b>捏合</b><small>提取一张记忆照片（Memory）</small></div></div>
+        <div class="help-cell"><span class="hc-ico">⇄</span><div><b>挥手</b><small>左右切换照片（Swipe）</small></div></div>
+      </div>
+      <div class="help-cols">
+        <div>
+          <h3>自定义照片</h3>
+          <p>这棵树自带一份专属照片墙。点「Upload photos」也可以在这台设备上临时换成自己的 JPG / PNG / WebP：本地添加的照片只保存在当前浏览器（IndexedDB），不会上传。开启摄像头后，在「记忆」里把照片捏到树下，也可点「提取记忆」。</p>
+        </div>
+        <div>
+          <h3>没有摄像头？</h3>
+          <p>完全没有问题——底部的手势指南、情景按钮、键盘都可以操作：<kbd>1</kbd> 张开手掌 <kbd>2</kbd> 握拳 <kbd>3</kbd> 手背 <kbd>4</kbd> 比 V <kbd>5</kbd> 提取记忆 <kbd>6</kbd> 挥手，<kbd>Esc</kbd> 收拢回树。</p>
+        </div>
+        <div>
+          <h3>隐私 · 全程本机</h3>
+          <p>手部识别使用 MediaPipe Hand Landmarker。模型与推理引擎首次会从公共 CDN 下载（失败时自动改用随站点打包的本地副本），下载后即缓存；画面只在本机推理并实时绘制关键点，不录制、不保存、不上传。关闭页面即释放摄像头。按 <kbd>M</kbd> 可随时开关摄像头。</p>
+        </div>
+      </div>
+      <div class="modal-foot">音效为页面实时合成（Web Audio），默认静音保护耳朵，点 ♪ 音效开启。</div>
+    </div>
+  </div>
+
+  <script type="module" src="assets/app.bundle.js"></script>
+</body>
+</html>
