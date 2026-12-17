@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#07131b">
+  <meta name="theme-color" content="#f3ecdf">
   <title>NOEL Studio · 星愿礼物工坊</title>
   <meta name="description" content="做一棵只属于 TA 的星愿圣诞树：换上你们的照片、写下想说的话，生成可以发给好朋友的专属链接。">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='82' font-size='88'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='82' font-size='88' fill='%23c44932'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="studio.css">
 </head>
 <body>
@@ -34,16 +34,19 @@
     <!-- ═══════════════════════════ LEFT · EDITOR ═══════════════════════════ -->
     <aside class="panel" id="panel" aria-label="礼物内容编辑">
       <div class="panel-intro">
-        <div class="kicker">A GIFT MADE BY YOU</div>
-        <h1>让一棵树，<em>替你说话。</em></h1>
-        <p>选几张你们的照片，写下平时不好意思说的话。<br>剩下的星光、雪花和魔法，交给这棵树。</p>
+        <div class="intro-top">
+          <div class="kicker">圣诞礼物工作室 <span>· 2026 冬季</span></div>
+          <span class="intro-seal" aria-hidden="true">星愿</span>
+        </div>
+        <h1>把你们的故事，<br><em>挂到圣诞树上。</em></h1>
+        <p>选几张舍不得删的照片，写一封短短的信。<br>今年圣诞，让 TA 在树上看见你们的回忆。</p>
       </div>
 
       <!-- 01 names -->
       <section class="form-card">
         <div class="card-head">
           <span class="step">01</span>
-          <div><h2>这是送给谁的？</h2><p>两个名字，是这份礼物独一无二的落款。</p></div>
+          <div><h2>这是送给谁的？</h2><p>两个名字，是这份礼物的落款，也是 TA 最先看到的称呼。</p></div>
         </div>
         <div class="two-cols">
           <label class="field" for="recipient">
@@ -62,7 +65,7 @@
       <section class="form-card">
         <div class="card-head">
           <span class="step">02</span>
-          <div><h2>把回忆挂上树</h2><p>最多 12 张。照片会自动裁成相纸比例并压缩，加载更快。</p></div>
+          <div><h2>把回忆挂上树</h2><p>最多 12 张，自动裁成相纸比例并压缩，加载更快。</p></div>
           <span class="count-chip" id="photoCount">0 / 12</span>
         </div>
         <div class="photo-actions">
@@ -74,32 +77,32 @@
         <div class="photo-grid" id="photoGrid" aria-live="polite"></div>
         <div class="photo-empty" id="photoEmpty">
           <span aria-hidden="true">▧</span>
-          <b>还没有照片</b>
-          <p>点上面的「添加照片」，选几张属于你们的瞬间。<br>没有照片也没关系？点「用示例填满」就有 8 张冬日样例。</p>
+          <b>这里还空着</b>
+          <p>点「添加照片」，选几张属于你们的瞬间。<br>想先看看效果，就点「填入示例照片」。</p>
         </div>
-        <p class="field-hint">每张照片都可以配一句短说明（最多 42 个字符）。照片会用在树上的相框里；相框会随着手势一张张被“捏”出来。</p>
+        <p class="field-hint">每张照片可以写一句短说明（最多 42 个字）。挂上树后，相框会随着手势一张张浮现。</p>
       </section>
 
       <!-- 03 theme -->
       <section class="form-card">
         <div class="card-head">
           <span class="step">03</span>
-          <div><h2>选一个梦的颜色</h2><p>三种画风不只是换色：同一个手势，三棵不同的树。</p></div>
+          <div><h2>选一个梦的颜色</h2><p>三种不同的圣诞夜：花瓣、极光、松枝与灯火。同一个手势，三棵树各有自己的回应。</p></div>
         </div>
         <div class="theme-picker" id="themePicker" role="radiogroup" aria-label="选择画风">
           <button class="theme-card" data-theme="rose" type="button" role="radio" aria-checked="false">
             <img src="assets/theme-rose.jpg" alt="">
-            <span class="tc-copy"><b>玫瑰星河</b><small>花瓣、粉樱与心动的玫瑰色</small></span>
+            <span class="tc-copy"><b>玫瑰星河</b><small>花瓣与粉色心愿</small></span>
             <i class="tc-check" aria-hidden="true">✓</i>
           </button>
           <button class="theme-card" data-theme="aurora" type="button" role="radio" aria-checked="false">
             <img src="assets/theme-aurora.jpg" alt="">
-            <span class="tc-copy"><b>极光烟花</b><small>冰蓝极光与粒子焰火之夜</small></span>
+            <span class="tc-copy"><b>极光烟花</b><small>极光与冰蓝焰火</small></span>
             <i class="tc-check" aria-hidden="true">✓</i>
           </button>
           <button class="theme-card" data-theme="pine" type="button" role="radio" aria-checked="false">
             <img src="assets/theme-pine.jpg" alt="">
-            <span class="tc-copy"><b>松雪鎏金</b><small>实体松枝、暖金灯火与星雪</small></span>
+            <span class="tc-copy"><b>松雪鎏金</b><small>松枝与暖金灯火</small></span>
             <i class="tc-check" aria-hidden="true">✓</i>
           </button>
         </div>
@@ -109,7 +112,7 @@
       <section class="form-card">
         <div class="card-head">
           <span class="step">04</span>
-          <div><h2>一封只给 TA 的信</h2><p>它会出现在星愿树右边的信纸上，是整份礼物最安静的那一眼。</p></div>
+          <div><h2>一封只给 TA 的信</h2><p>它会出现在圣诞树右侧，是整份礼物里最安静的一页。</p></div>
         </div>
         <label class="field" for="letter">
           <span class="label-row"><span>信的内容</span><small id="letterCount">0 行 · 0 字</small></span>
@@ -131,7 +134,7 @@
       <section class="form-card">
         <div class="card-head">
           <span class="step">05</span>
-          <div><h2>点亮第一句祝福</h2><p>比一个 V，或点「打开祝福」时，TA 第一眼看到的就是你写的这段话。</p></div>
+          <div><h2>先写下一句祝福</h2><p>对方在礼物里比一个「V」，或点开卡片时，最先看到的就是这段话。</p></div>
         </div>
         <div class="wish-lang">
           <span class="lang-dot zh"></span><b>中文祝福</b><small>会以中文手写感衬线字呈现</small>
@@ -144,16 +147,16 @@
           <span class="label-row"><span>副祝福 · 一行小字</span><small><b id="wishZhSubCount">0</b>/72</small></span>
           <input id="wishZhSub" name="wishZhSub" type="text" maxlength="72" autocomplete="off" placeholder="所念皆如愿，所行皆坦途。">
         </label>
-        <div class="wish-divider"><i></i><span>ENGLISH WISH</span><i></i></div>
+        <div class="wish-divider"><i></i><span>英文版祝福</span><i></i></div>
         <div class="wish-lang">
-          <span class="lang-dot en"></span><b>English greeting</b><small>shown first · guests can switch language</small>
+          <span class="lang-dot en"></span><b>English greeting</b><small>礼物开场先看到英文，可在卡片左下角切换语言</small>
         </div>
         <label class="field" for="wishEn">
-          <span class="label-row"><span>Main greeting</span><small><b id="wishEnCount">0</b>/200</small></span>
+          <span class="label-row"><span>Main greeting · 英文主祝福</span><small><b id="wishEnCount">0</b>/200</small></span>
           <textarea id="wishEn" name="wishEn" rows="3" maxlength="200" lang="en" placeholder="Dear {name}, may this Christmas&#10;wrap you in warmth and starlight."></textarea>
         </label>
         <label class="field" for="wishEnSub">
-          <span class="label-row"><span>Small line under the greeting</span><small><b id="wishEnSubCount">0</b>/100</small></span>
+          <span class="label-row"><span>Small line under the greeting · 一行小字</span><small><b id="wishEnSubCount">0</b>/100</small></span>
           <input id="wishEnSub" name="wishEnSub" type="text" maxlength="100" autocomplete="off" lang="en" placeholder="May every little wish find its way home.">
         </label>
         <p class="field-hint">两个语言版本都可以用 <code>{name}</code>；中文会自动切换成更适合排版的字形。换行会保留。</p>
@@ -161,7 +164,7 @@
 
       <div class="panel-bottom">
         <span aria-hidden="true">✦</span>
-        <p>你的草稿会自动保存在这台浏览器里。<br>只有点击「生成专属礼物链接」后，内容才会正式封装并得到一个可分享的地址。</p>
+        <p>草稿会自动保存在这台浏览器里，只有封装后才会生成可分享的地址。<br>封错了也没关系，回来改一改，同一条链接就会换成新版本。</p>
       </div>
     </aside>
 
@@ -169,7 +172,7 @@
     <section class="stage" aria-label="礼物实时预览">
       <div class="stage-top">
         <div>
-          <div class="kicker">LIVE PREVIEW <span class="live-tick"><i></i>实时更新</span></div>
+          <div class="kicker">实时预览 <span class="live-tick"><i></i>正在同步</span></div>
           <h2 id="previewTitle">小满的星愿圣诞</h2>
         </div>
         <div class="stage-actions">
@@ -193,14 +196,14 @@
       <div class="stage-below">
         <div class="preview-tip">
           <span class="tip-star" aria-hidden="true">✦</span>
-          <p>预览就是 TA 收到礼物的样子：先是一颗星光在夜空里弹跳、溅起星屑，再凝成圣诞树。<br>开场约 9 秒；你也可以点「跳过开场」。试试点预览里的 <b>玫瑰星河 / 极光烟花 / 松雪鎏金</b>，每个手势的动画都不一样。</p>
+          <p>这就是 TA 收到礼物的样子：一颗星光弹跳着落下，溅起星屑，再慢慢长成一棵圣诞树。<br>开场约 9 秒，也可以随时跳过。试试预览里的 <b>玫瑰星河 / 极光烟花 / 松雪鎏金</b>，同一个手势在三棵树上各不相同。</p>
         </div>
 
         <div class="publish-row">
           <div class="publish-copy">
-            <div class="kicker">READY TO SEAL</div>
-            <h3>把星愿，封装成一份礼物</h3>
-            <p id="publishHint">生成一条专属链接和二维码。发给 TA，点开就能收到这棵树。</p>
+            <div class="kicker">最后一步 · 封装</div>
+            <h3>把这份圣诞礼物，封装起来。</h3>
+            <p id="publishHint">生成一条专属短链接和二维码。发给 TA，点开就能收到这棵树。</p>
           </div>
           <button class="btn-publish" id="publishBtn" type="button"><span id="publishBtnText">生成专属礼物链接</span><b aria-hidden="true">✦</b></button>
         </div>
@@ -212,9 +215,9 @@
         </div>
 
         <div class="feature-row">
-          <span><i>01</i>链接打开即看 · 手机电脑自动适配</span>
-          <span><i>02</i>可随时回来改文案并更新同一份礼物</span>
-          <span><i>03</i>二维码、链接、分享文案一键带走</span>
+          <span>链接打开即看，手机电脑都适配</span>
+          <span>随时回来修改，同一条链接自动更新</span>
+          <span>短链接、二维码、分享文案都能直接带走</span>
         </div>
       </div>
     </section>
@@ -228,14 +231,14 @@
       <div class="pmodal-glow" aria-hidden="true"></div>
       <div class="pm-top">
         <span class="pm-star" aria-hidden="true">✦</span>
-        <div class="kicker">SEALED WITH A WISH</div>
+        <div class="kicker">礼物已封装 · 等你送出</div>
         <h2 id="pmodalTitle">星愿已经封装好了。</h2>
         <p id="pmodalDesc">把这条专属链接发给 TA，或者直接保存二维码。打开的瞬间，星光会替你开场。</p>
       </div>
       <div class="pm-main">
         <div class="pm-qr-col">
           <div class="pm-qr-frame"><img id="qrImg" alt="礼物专属二维码" width="240" height="240"></div>
-          <span>长按 / 扫码打开礼物</span>
+          <span>扫一扫，打开这份礼物</span>
         </div>
         <div class="pm-info">
           <label class="pm-label" for="giftLink">专属礼物链接</label>

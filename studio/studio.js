@@ -166,10 +166,10 @@ function updatePublishUi() {
     if (state.published) {
       if (state.draftDirty) {
         el.publishBtnText.textContent = '更新这份已发布的礼物';
-        el.publishHint.textContent = '内容有改动。更新后，好友打开同一条短链接和二维码就会看到最新版本。';
+        el.publishHint.textContent = '改好了。更新后，朋友打开同一条短链接和二维码，看到的就是新版。';
       } else {
         el.publishBtnText.textContent = '查看分享卡片';
-        el.publishHint.textContent = '专属短链接与二维码已生成。可以再次复制或保存发给 TA。';
+        el.publishHint.textContent = '专属短链接和二维码都准备好了。可以再复制一次，或把二维码存下来。';
       }
       el.publishedUrlText.textContent = new URL(state.published.path, location.origin).href;
       el.publishedBar.hidden = false;
@@ -183,17 +183,17 @@ function updatePublishUi() {
   if (state.published) {
     if (state.draftDirty) {
       el.publishBtnText.textContent = '更新这份已发布的礼物';
-      el.publishHint.textContent = '内容有改动。更新后，好友打开同一条链接就会看到最新版本。';
+      el.publishHint.textContent = '改好了。更新后，朋友打开同一条链接，看到的就是新版。';
     } else {
       el.publishBtnText.textContent = '查看分享卡片';
-      el.publishHint.textContent = '这份礼物已封装好。可以再次复制链接、分享文案或保存二维码。';
+      el.publishHint.textContent = '礼物已经封装好了。可以再复制一次链接、分享文案，或把二维码存下来。';
     }
     const url = new URL(state.published.path, location.origin).href;
     el.publishedUrlText.textContent = url;
     el.publishedBar.hidden = false;
   } else {
     el.publishBtnText.textContent = '生成专属礼物链接';
-    el.publishHint.textContent = '生成一条专属链接和二维码。发给 TA，点开就能收到这棵树。';
+    el.publishHint.textContent = '生成一条专属短链接和二维码。发给 TA，点开就能收到这棵树。';
     el.publishedBar.hidden = true;
   }
 }
@@ -216,7 +216,7 @@ function updateCounts() {
   const chars = d.letter.replace(/\n/g, '').length;
   el.letterCount.textContent = `${lines} 行 · ${chars} 字`;
   const tight = lines > 6 || chars > 150;
-  el.letterCount.style.color = tight ? '#e7b099' : '';
+  el.letterCount.style.color = tight ? '#b0412d' : '';
 }
 function renderPaper() {
   const cfg = normalizeConfig(rawConfig());
@@ -243,12 +243,12 @@ function renderPhotos() {
     card.dataset.index = String(i);
     const thumb = document.createElement('div'); thumb.className = 'photo-thumb';
     const img = document.createElement('img'); img.src = p.src; img.alt = `回忆照片 ${i + 1}`; img.loading = 'lazy'; img.draggable = false;
-    const num = document.createElement('span'); num.className = 'pc-num'; num.textContent = `0${i + 1}`;
+    const num = document.createElement('span'); num.className = 'pc-num'; num.textContent = String(i + 1).padStart(2, '0');
     const remove = document.createElement('button'); remove.className = 'pc-remove'; remove.type = 'button';
     remove.setAttribute('aria-label', `移除第 ${i + 1} 张照片`); remove.title = '移除这张照片'; remove.textContent = '×';
     thumb.append(img, num, remove);
     const cap = document.createElement('input'); cap.className = 'photo-caption'; cap.type = 'text'; cap.maxLength = 42;
-    cap.value = p.caption; cap.placeholder = '写一句照片说明（可选）'; cap.setAttribute('aria-label', `第 ${i + 1} 张照片的说明`);
+    cap.value = p.caption; cap.placeholder = '写一句说明…'; cap.setAttribute('aria-label', `第 ${i + 1} 张照片的说明`);
     card.append(thumb, cap); el.photoGrid.appendChild(card);
   });
   el.photoEmpty.hidden = photos.length > 0;
