@@ -1,7 +1,8 @@
 // ═══════════════════════════════════════════════════════════════════════════
 //  NOEL · 星愿圣诞 — 《赴空的信》(胡茄子) as looping background music,
-//  with soft Web Audio gesture chimes layered on top. No autoplay: the
-//  recipient opts in with the ♪ button (or S), as browsers require.
+//  with soft Web Audio gesture chimes layered on top. The page tries to start
+//  the song with the opening film; if the browser blocks autoplay, main.js
+//  resumes it on the first tap / key press anywhere (or via the ♪ button / S).
 // ═══════════════════════════════════════════════════════════════════════════
 
 export class Soundscape {
@@ -20,7 +21,7 @@ export class Soundscape {
     this.volume = 0.34; // chime bus; the recorded song itself stays prominent
   }
 
-  async enable() {
+  async enable({ quiet = false } = {}) {
     if (this.enabled) {
       if (this.ctx && this.ctx.state === 'suspended') await this.ctx.resume().catch(() => {});
       if (this.bgm && this.bgm.paused) await this.bgm.play();
@@ -41,7 +42,7 @@ export class Soundscape {
       this.master.gain.exponentialRampToValueAtTime(this.volume, t + 0.9);
       return true;
     } catch (err) {
-      console.warn('[sound] could not start background music', err);
+      if (!quiet) console.warn('[sound] could not start background music', err);
       this.enabled = false;
       if (this.bgm && !this.bgm.paused) this.bgm.pause();
       return false;

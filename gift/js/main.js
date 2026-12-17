@@ -853,19 +853,97 @@ themeSwitch.addEventListener('click', (e) => {
   sound.chime('swipe');
 });
 
-btnSound.setAttribute('aria-pressed', 'false');
-btnSound.addEventListener('click', async () => {
-  const on = await sound.toggle();
+// Browsers may allow the unmuted opening song if the guest already trusts this
+// site (or is using a permissive webview). If not, the first tap / key press
+// anywhere starts it while the star-tree film is still playing — no need to
+// hunt for the little ♪ button. Muting by hand is always respected.
+let soundWaitingForGesture = false;
+let soundGestureArmed = false;
+let soundStartAttempt = null;
+const soundGestureEvents = ['pointerdown', 'touchstart', 'keydown'];
+
+function paintSoundButton(on) {
   btnSound.setAttribute('aria-pressed', on ? 'true' : 'false');
-  if (on) {
-    btnSound.textContent = '♪ 音乐开';
-    sound.chime('night');
-    showToast('BGM已开启');
-  } else {
-    btnSound.textContent = '♪ 音乐';
+  btnSound.textContent = on ? '♪ 音乐开' : (soundWaitingForGesture ? '♪ 轻触开启' : '♪ 音乐');
+  btnSound.title = on
+    ? '暂停背景音乐 (S)'
+    : (soundWaitingForGesture ? '轻触屏幕任意处，BGM 会自动响起；也可点此开关 (S)' : '播放 / 暂停背景音乐 (S)');
+}
+
+function disarmSoundGesture() {
+  if (!soundGestureArmed) return;
+  soundGestureArmed = false;
+  for (const type of soundGestureEvents) window.removeEventListener(type, onSoundFirstGesture, true);
+}
+
+function onSoundFirstGesture(e) {
+  // Leave the explicit controls alone so a click on ♪ (or S) never toggles twice.
+  if (e.type === 'keydown' && String(e.key).toLowerCase() === 's') return;
+  if (e.type !== 'keydown' && e.target && e.target.closest && e.target.closest('#btnSound')) return;
+  void startSoundPlayback();
+}
+
+function armSoundGesture() {
+  if (soundGestureArmed) return;
+  soundGestureArmed = true;
+  for (const type of soundGestureEvents) {
+    window.addEventListener(type, onSoundFirstGesture, { capture: true, passive: type !== 'keydown' });
+  }
+}
+
+async function startSoundPlayback() {
+  if (sound.enabled && sound.bgm && !sound.bgm.paused) return true;
+  if (soundStartAttempt) return soundStartAttempt;
+  soundStartAttempt = (async () => {
+    try {
+      const on = await sound.enable({ quiet: true });
+      if (on) {
+        soundWaitingForGesture = false;
+        disarmSoundGesture();
+        paintSoundButton(true);
+        sound.chime('night');
+        showToast('BGM已开启');
+      }
+      return on;
+    } finally {
+      soundStartAttempt = null;
+    }
+  })();
+  return soundStartAttempt;
+}
+
+paintSoundButton(false);
+btnSound.addEventListener('click', async () => {
+  disarmSoundGesture();
+  soundWaitingForGesture = false;
+  if (sound.enabled) {
+    sound.disable();
+    paintSoundButton(false);
     showToast('BGM已暂停');
+    return;
+  }
+  let on = await startSoundPlayback();
+  // A click can race the initial no-gesture attempt. Retry once inside the
+  // click's user activation so the manual ♪ control never feels unresponsive.
+  if (!on) on = await startSoundPlayback();
+  if (!on) {
+    soundWaitingForGesture = true;
+    paintSoundButton(false);
+    armSoundGesture();
   }
 });
+
+async function initBackgroundMusic() {
+  if (await startSoundPlayback()) return;
+  // Autoplay was blocked before any gesture: keep the opening film running and
+  // let the guest's very first natural interaction release the music.
+  soundWaitingForGesture = true;
+  paintSoundButton(false);
+  armSoundGesture();
+  setTimeout(() => {
+    if (soundWaitingForGesture && !sound.enabled) showToast('轻触屏幕，让 BGM 响起', 3600);
+  }, 700);
+}
 
 $('btnReplay').addEventListener('click', () => { replayIntro(); });
 $('btnHelp').addEventListener('click', openHelp);
@@ -1078,6 +1156,7 @@ function frame(now) {
 if (!IS_EMBED) loadStoredPhotos();
 enterIntro();
 requestAnimationFrame(frame);
+initBackgroundMusic();
 if (giftLoadFailed) {
   setTimeout(() => showToast('这份礼物的配置没能加载出来，先为你展示一棵示例星愿树。', 5200), 900);
 }
