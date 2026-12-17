@@ -1,0 +1,208 @@
+/* ══════════════════════════════════════════════════════════════════════
+   NOEL · Christmas dressing for the live tree
+   Holly, glass baubles, a ribbon bow and warm fairy-light details.
+   Purely ornamental: everything here is aria-hidden and ignores pointer input.
+   ══════════════════════════════════════════════════════════════════════ */
+
+.noel-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+
+/* ── Hanging baubles & a few line-drawn snowflakes ───────────────────── */
+.noel-trim {
+  position: fixed; inset: 0; z-index: 24; overflow: hidden;
+  pointer-events: none; opacity: 0; transition: opacity 1.35s ease .15s;
+}
+body.intro-done .noel-trim { opacity: 1; }
+.noel-hang {
+  position: absolute; top: 0; height: auto; overflow: visible;
+  transform-origin: 50% 0; animation: noelHang 6.8s ease-in-out infinite alternate;
+  filter: drop-shadow(0 5px 8px rgba(0, 0, 0, .38));
+}
+.hang-red-l { left: 17.5vw; width: 46px; animation-duration: 6.9s; animation-delay: -2.4s; }
+.hang-gold-l { left: 20.4vw; width: 31px; animation-duration: 5.6s; animation-delay: -1.2s; }
+.hang-pearl-l { left: 22.4vw; width: 27px; animation-duration: 7.7s; animation-delay: -3.3s; }
+.hang-gold-r { left: 77.6vw; width: 33px; animation-duration: 6.2s; animation-delay: -3.1s; }
+.hang-red-r { left: 80.1vw; width: 44px; animation-duration: 7.2s; animation-delay: -1.3s; }
+.hang-pearl-r { left: 82.5vw; width: 26px; animation-duration: 5.8s; animation-delay: -2.1s; }
+@keyframes noelHang { from { transform: rotate(-2.3deg); } to { transform: rotate(2.3deg); } }
+
+.noel-flake { position: absolute; color: #ffe3a7; opacity: .27; pointer-events: none; filter: drop-shadow(0 0 7px rgba(255, 222, 154, .28)); }
+.flake-a { left: 5.2vw; top: 29vh; width: 34px; height: 34px; animation: noelFlake 11s ease-in-out infinite alternate; }
+.flake-b { right: 5.4vw; top: 23vh; width: 30px; height: 30px; color: #d6f1ff; opacity: .22; animation: noelFlake 13s ease-in-out -4s infinite alternate-reverse; }
+.flake-c { right: 8.5vw; top: 46vh; width: 20px; height: 20px; opacity: .23; animation: noelFlake 9s ease-in-out -2s infinite alternate; }
+.flake-d { left: 7.8vw; top: 47vh; width: 19px; height: 19px; color: #ffd0d0; opacity: .2; animation: noelFlake 12s ease-in-out -6s infinite alternate-reverse; }
+@keyframes noelFlake { from { transform: translateY(-5px) rotate(-9deg); } to { transform: translateY(7px) rotate(15deg); } }
+
+/* ── Top bar: holly around the serif greeting, warm little pills ─────── */
+.tagline {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  color: #ffefd0; text-shadow: 0 2px 14px rgba(0, 8, 14, .55), 0 0 22px rgba(255, 207, 135, .12);
+}
+.tag-holly { flex: none; width: 58px; height: 27px; overflow: visible; filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .3)); }
+.tag-holly.mirror { transform: scaleX(-1); }
+.tagline-short { display: none; font-family: var(--font-serif); font-style: italic; letter-spacing: .035em; white-space: nowrap; }
+.pill {
+  background: linear-gradient(180deg, rgba(15, 45, 37, .76), rgba(6, 24, 27, .68));
+  border-color: rgba(246, 216, 150, .28);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .17), inset 0 1px 0 rgba(255, 236, 190, .06);
+}
+.pill.ghost:hover { background: linear-gradient(180deg, rgba(128, 42, 52, .82), rgba(60, 19, 28, .86)); border-color: rgba(255, 222, 166, .55); color: #fff6e4; }
+.pill.memcount { background: linear-gradient(180deg, rgba(112, 35, 47, .73), rgba(43, 17, 29, .76)); border-color: rgba(246, 216, 150, .36); }
+.pill.memcount b { color: #ffe6a4; }
+
+/* ── Quiet seasonal accents on the HUD glass ─────────────────────────── */
+.mode-chip {
+  background: linear-gradient(180deg, rgba(15, 63, 48, .80), rgba(6, 34, 33, .82));
+  border-color: rgba(246, 216, 150, .30);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 236, 190, .07);
+}
+.mode-chip .diamond { color: #ff9a8c; text-shadow: 0 0 10px rgba(255, 120, 115, .45); }
+.expansion { background: rgba(6, 30, 29, .68); border-color: rgba(246, 216, 150, .23); }
+
+/* ── Private gesture switch: a velvet-red ribbon on a pine plaque ────── */
+.camera-card {
+  background:
+    radial-gradient(120% 150% at 100% 100%, rgba(117, 35, 48, .34), transparent 58%),
+    linear-gradient(155deg, rgba(12, 55, 44, .95), rgba(5, 26, 27, .975));
+  border-color: rgba(244, 211, 148, .35);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 238, 194, .09);
+}
+.camera-card::before {
+  content: ""; position: absolute; inset: 4px; z-index: 0; pointer-events: none;
+  border: 1px solid rgba(246, 216, 150, .14); border-radius: 13px;
+}
+.camera-card.is-live::before { border-color: rgba(133, 242, 196, .17); }
+.cam-meta { position: relative; z-index: 1; }
+.cam-sprig {
+  position: absolute; z-index: 2; right: -8px; top: -28px; width: 86px; height: 40px;
+  overflow: visible; pointer-events: none; transform: rotate(5deg); transform-origin: 72% 78%;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .42));
+}
+.cam-enable {
+  border-color: rgba(255, 228, 168, .9);
+  background: linear-gradient(180deg, #c94a54 0%, #a6293a 49%, #74152a 100%);
+  color: #fff8df; text-shadow: 0 1px 2px rgba(67, 10, 20, .48);
+  box-shadow: inset 0 1px 0 rgba(255, 240, 210, .34), inset 0 -9px 15px rgba(83, 7, 28, .18), 0 7px 18px rgba(0, 0, 0, .28), 0 0 0 1px rgba(92, 15, 29, .55);
+}
+.cam-enable:hover {
+  background: linear-gradient(180deg, #dc5b62 0%, #bd3142 49%, #891b31 100%);
+  border-color: #fff0c4; transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 246, 220, .4), 0 8px 20px rgba(0, 0, 0, .3), 0 0 22px rgba(255, 170, 118, .2);
+}
+.cam-enable.is-ready { border-color: #ffe5a8; box-shadow: inset 0 1px 0 rgba(255, 246, 220, .4), 0 0 0 3px rgba(255, 213, 130, .11), 0 0 22px rgba(255, 191, 126, .28); }
+.cam-enable-ico { filter: drop-shadow(0 1px 2px rgba(61, 8, 19, .45)); }
+.cam-row .dot { background: radial-gradient(circle at 35% 30%, #fff0bf, #d8a35e 58%, #7d5426); box-shadow: 0 0 8px rgba(255, 200, 110, .38); }
+.cam-row.primary { color: #fff3da; }
+.cam-row.secondary { color: rgba(244, 229, 204, .66); }
+.cam-row.secondary .cam-note { color: rgba(246, 216, 150, .52); }
+
+/* ── Right-side control cluster: a bow-tied little parcel ────────────── */
+.right-ctl { isolation: isolate; }
+.gift-topper {
+  position: absolute; z-index: 3; left: 50%; top: -22px; width: 68px; height: 33px;
+  transform: translateX(-50%); overflow: visible; pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .4));
+}
+.theme-switch {
+  background: linear-gradient(180deg, rgba(87, 27, 40, .70), rgba(19, 26, 27, .82));
+  border-color: rgba(246, 216, 150, .33);
+  box-shadow: inset 0 1px 0 rgba(255, 238, 194, .06), 0 6px 18px rgba(0, 0, 0, .17);
+}
+.theme-switch button { display: inline-flex; align-items: center; justify-content: center; gap: 3px; flex-wrap: nowrap; white-space: nowrap; font-size: 10.5px; letter-spacing: .025em; color: rgba(255, 239, 214, .68); }
+.theme-switch button::before {
+  content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--bauble); box-shadow: 0 0 6px color-mix(in srgb, var(--bauble) 60%, transparent), inset 0 1px 0 rgba(255, 255, 255, .55);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.theme-switch button[data-theme="rose"] { --bauble: #ff9dc3; }
+.theme-switch button[data-theme="aurora"] { --bauble: #95edf5; }
+.theme-switch button[data-theme="pine"] { --bauble: #ffda8b; }
+.theme-switch button.active { font-weight: 600; }
+.theme-switch button.active::before { transform: scale(1.18); box-shadow: 0 0 9px var(--bauble), inset 0 1px 0 rgba(255, 255, 255, .66); }
+.upload-btn {
+  position: relative;
+  background: linear-gradient(135deg, rgba(91, 29, 41, .82), rgba(25, 30, 28, .88) 54%, rgba(8, 47, 39, .92));
+  border-color: rgba(244, 210, 146, .36);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 235, 190, .06);
+}
+.upload-btn:hover { background: linear-gradient(135deg, rgba(127, 42, 53, .93), rgba(30, 44, 36, .91) 58%, rgba(10, 60, 48, .94)); border-color: rgba(255, 224, 165, .66); }
+.up-ico {
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  color: #ffecc0; font-size: 14px; opacity: 1;
+  background: radial-gradient(circle at 32% 24%, #f56e74 0%, #c53243 46%, #74162b 100%);
+  border: 1px solid #f3d18c; box-shadow: 0 0 10px rgba(255, 145, 130, .22), inset 0 1px 2px rgba(255, 234, 190, .38);
+}
+.up-text b { color: #fff4de; }
+.up-text small { color: rgba(248, 229, 198, .62); }
+.mini-actions button {
+  background: rgba(7, 32, 28, .74); border-color: rgba(246, 216, 150, .19);
+  color: rgba(255, 239, 215, .69);
+}
+.mini-actions button:hover { color: #fff8e8; background: linear-gradient(180deg, rgba(115, 38, 49, .84), rgba(60, 22, 31, .86)); border-color: rgba(255, 224, 164, .38); }
+
+/* ── Bottom gesture guide: a dark spruce mantel edged with fairy lights ─ */
+.guide {
+  border-top-color: rgba(246, 216, 150, .28);
+  background:
+    radial-gradient(72% 170% at 50% 108%, rgba(110, 31, 43, .28), transparent 64%),
+    linear-gradient(180deg, rgba(7, 32, 26, .56) 0%, rgba(4, 21, 22, .92) 45%, rgba(2, 11, 14, .985) 100%);
+  box-shadow: 0 -12px 34px rgba(0, 0, 0, .17), inset 0 1px 0 rgba(255, 231, 177, .05);
+}
+.guide::before {
+  content: ""; position: absolute; z-index: 0; left: 0; right: 0; top: 1px; height: 6px;
+  pointer-events: none; background-repeat: repeat-x;
+  background-image:
+    radial-gradient(circle, #ffe8ae 0 1.8px, rgba(255, 222, 147, .48) 2.6px, transparent 4.7px),
+    radial-gradient(circle, #ff8c83 0 1.7px, rgba(255, 120, 110, .42) 2.5px, transparent 4.5px),
+    radial-gradient(circle, #fff0bd 0 1.6px, rgba(255, 234, 170, .4) 2.4px, transparent 4.3px),
+    radial-gradient(circle, #9aebcd 0 1.6px, rgba(124, 228, 191, .37) 2.4px, transparent 4.2px);
+  background-size: 48px 6px;
+  background-position: 6px 0, 18px 0, 30px 0, 42px 0;
+}
+.guide-title, .guide-item { position: relative; z-index: 1; }
+.guide { gap: 0; }
+.guide-title { color: #ffecc3; text-shadow: 0 0 18px rgba(255, 210, 140, .13); border-right-color: rgba(246, 216, 150, .2); }
+.guide-item { border-right-color: rgba(246, 216, 150, .1); }
+.guide-item:hover { background: linear-gradient(180deg, rgba(210, 144, 92, .12), rgba(142, 43, 54, .1)); }
+.guide-item:active { background: rgba(220, 148, 94, .18); }
+.g-icon { filter: grayscale(1) brightness(2.6) sepia(.22) drop-shadow(0 0 6px rgba(255, 214, 144, .22)); opacity: .94; }
+.g-text small { color: rgba(244, 229, 204, .62); }
+
+#toast {
+  background: linear-gradient(180deg, rgba(14, 54, 42, .95), rgba(5, 27, 27, .95));
+  border-color: rgba(246, 216, 150, .38); color: #fff2d6;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .45), 0 0 24px rgba(255, 180, 120, .08);
+}
+
+/* ── Responsive: a short holly greeting on smaller screens ───────────── */
+@media (max-width: 1200px) {
+  .noel-hang { display: none; }
+}
+@media (max-width: 1180px) {
+  .topbar-spacer { display: none; }
+  .tagline { display: flex; justify-content: flex-start; gap: 5px; font-size: clamp(14px, 1.6vw, 17px); }
+  .tagline-long { display: none; }
+  .tagline-short { display: inline; }
+  .tag-holly { width: 48px; height: 23px; }
+  .noel-flake { opacity: .2; }
+}
+@media (max-width: 900px) {
+  .gift-topper { width: 56px; height: 27px; top: -17px; }
+  .cam-sprig { width: 66px; height: 31px; right: -7px; top: -21px; }
+  .flake-c, .flake-d { display: none; }
+  .flake-a { width: 25px; height: 25px; opacity: .19; }
+  .flake-b { width: 23px; height: 23px; opacity: .17; }
+}
+@media (max-width: 640px) {
+  .tagline { font-size: clamp(15px, 4vw, 18px); gap: 4px; }
+  .tag-holly { width: 38px; height: 19px; }
+  .gift-topper { width: 48px; height: 23px; top: -15px; }
+  .theme-switch button { gap: 3px; font-size: 9.5px; letter-spacing: .01em; }
+  .theme-switch button::before { width: 5px; height: 5px; }
+  .up-ico { width: 22px; height: 22px; font-size: 12px; }
+  .guide::before { background-position: 3px 0, 13px 0, 23px 0, 33px 0; }
+  .flake-b { display: none; }
+  .flake-a { left: 5vw; top: 24vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .noel-hang, .noel-flake { animation: none !important; }
+}
