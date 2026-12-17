@@ -10,7 +10,6 @@ import QRCode from 'qrcode';
 const $ = (id) => document.getElementById(id);
 const STATIC_MODE = window.NOEL_STATIC === true;
 const MAX_PHOTOS = 12;
-const DB_NAME = 'noel-studio';
 const PHOTO_W = 900;
 const PHOTO_H = 600;
 const THEME_NAMES = { rose: '玫瑰星河', aurora: '极光烟花', pine: '松雪鎏金' };
@@ -101,51 +100,20 @@ function photoStamp(d = state.draft) {
 const state = {
   draft: cloneDraft(null), published: null, draftDirty: false,
   previewReady: false, previewStamp: '', previewTimer: 0, previewTimeout: 0, previewBoots: 0,
-  saveTimer: 0, toastTimer: 0, publishBusy: false, loaded: false, lastFocus: null,
+  toastTimer: 0, publishBusy: false, loaded: false, lastFocus: null,
   qrDataUrl: '', qrFor: ''
 };
-let db = null;
-
-function openDb() {
-  return new Promise((resolve) => {
-    if (!('indexedDB' in window)) return resolve(null);
-    let req;
-    try { req = indexedDB.open(DB_NAME, 1); } catch (_) { return resolve(null); }
-    req.onupgradeneeded = () => {
-      if (!req.result.objectStoreNames.contains('state')) req.result.createObjectStore('state');
-    };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => resolve(null);
-    req.onblocked = () => resolve(null);
-  });
-}
-function dbGet(key) {
-  return new Promise((resolve) => {
-    if (!db) return resolve(null);
-    try {
-      const req = db.transaction('state', 'readonly').objectStore('state').get(key);
-      req.onsuccess = () => resolve(req.result ?? null);
-      req.onerror = () => resolve(null);
-    } catch (_) { resolve(null); }
-  });
-}
-function dbPut(key, value) {
-  return new Promise((resolve, reject) => {
-    if (!db) return reject(new Error('no-indexeddb'));
-    try {
-      const tx = db.transaction('state', 'readwrite');
-      tx.objectStore('state').put(value, key);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error || new Error('indexeddb_write_failed'));
-      tx.onabort = () => reject(tx.error || new Error('indexeddb_aborted'));
-    } catch (err) { reject(err); }
-  });
-}
-function readStored(key, fallback = null) {
-  try { return JSON.parse(localStorage.getItem(key) || 'null') ?? fallback; } catch (_) { return fallback; }
-}
-function writeStored(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (_) { return false; }
+// Older builds autosaved private drafts and edit credentials in this browser.
+// They are no longer loaded: each visit is a clean sample, so remove the legacy
+// copies before the first preview boots. The current draft and publication
+// credential live only in this page's memory.
+function discardLegacyLocalDraft() {
+  try {
+    localStorage.removeItem('noel-studio-draft-fallback');
+    localStorage.removeItem('noel-studio-last-published');
+  } catch (_) {}
+  try { sessionStorage.removeItem('noel-studio-preview'); } catch (_) {}
+  try { if ('indexedDB' in window) indexedDB.deleteDatabase('noel-studio'); } catch (_) {}
 }
 
 // ───────────────────────────── tiny UI helpers ─────────────────────────────
@@ -155,11 +123,6 @@ function showToast(message, kind = 'ok', ms = 3000) {
   el.studioToast.classList.toggle('bad', kind === 'bad');
   el.studioToast.classList.add('show');
   state.toastTimer = setTimeout(() => el.studioToast.classList.remove('show'), ms);
-}
-function setSaveState(mode, text) {
-  el.saveState.classList.toggle('saving', mode === 'saving');
-  el.saveState.classList.toggle('bad', mode === 'bad');
-  el.saveText.textContent = text || (mode === 'saving' ? '正在保存…' : '草稿已保存');
 }
 function updatePublishUi() {
   if (STATIC_MODE) {
@@ -494,29 +457,10 @@ function schedulePreview() {
 }
 
 // ───────────────────────────── dirty / saving / preview scheduling ─────────────────────────────
-function scheduleSave() {
-  clearTimeout(state.saveTimer);
-  setSaveState('saving', '正在保存草稿…');
-  state.saveTimer = setTimeout(() => { saveDraftNow(); }, 550);
-}
-async function saveDraftNow() {
-  clearTimeout(state.saveTimer); state.saveTimer = 0;
-  try {
-    await dbPut('draft', state.draft);
-    setSaveState('saved', '草稿已保存');
-  } catch (err) {
-    // IndexedDB may be unavailable in private windows: keep a compact local backup
-    // without data: images so the words still survive a refresh.
-    const compact = { ...state.draft, photos: state.draft.photos.filter(p => !p.src.startsWith('data:')) };
-    writeStored('noel-studio-draft-fallback', compact);
-    setSaveState('bad', '仅文字草稿已本地保存');
-  }
-}
 function markDirty(opts = {}) {
   updateCounts(); renderPaper();
   if (state.published) state.draftDirty = signature() !== signature(state.published.snapshot || cloneDraft(null));
   updatePublishUi();
-  scheduleSave();
   if (opts.preview !== false) schedulePreview();
 }
 
@@ -584,13 +528,13 @@ function openShareModal() {
   el.pmodalDesc.textContent = wasUpdate
     ? '刚才的修改已经同步到同一条专属链接。之前发出去的链接和二维码依然有效，打开就是最新版本。'
     : '把这条专属链接发给 TA，或者直接保存二维码。打开的瞬间，星光会替你开场。';
-  el.pmNote.textContent = '这是一条只属于你们的地址。以后回到制作台修改内容，再点「更新」，同一条链接就会换成新版本。';
+  el.pmNote.textContent = '这是一条只属于这份礼物的地址。本次页面里继续修改再点「更新」，同一条链接就会换成新版本；重新打开制作台会回到全新示例。';
   el.publishModal.classList.remove('is-static');
   if (STATIC_MODE) {
     el.pmodalDesc.textContent = wasUpdate
       ? '刚才的修改已经同步到同一条专属短链接。之前发出去的链接和二维码依然有效，打开就是最新版本。'
       : '把这条专属短链接发给 TA，或者直接保存二维码。打开的瞬间，星光会替你开场。';
-    el.pmNote.textContent = '短链接和二维码只指向你们这一份礼物。以后回到制作台修改内容，再点「更新」，同一条链接和二维码就会换成最新版本。';
+    el.pmNote.textContent = '短链接和二维码只指向这一份礼物。本次页面里继续修改再点「更新」，同一条链接和二维码就会刷新；重新打开制作台会回到全新示例。';
   }
   state.lastFocus = document.activeElement;
   el.publishModal.classList.add('open');
@@ -619,7 +563,7 @@ async function publishGift() {
         saved = await saveDeedGift(compact, isUpdate ? state.published : null);
       } catch (err) {
         console.warn('[studio] short-host publish failed', err);
-        throw new Error('短链接服务暂时没有回应，请检查网络后再试一次。你刚刚写的草稿已经保存在本机。');
+        throw new Error('短链接服务暂时没有回应，请检查网络后再试一次。你本次写的内容还在当前页面里，请不要刷新。');
       }
       const url = saved.url;
       state.published = {
@@ -630,8 +574,6 @@ async function publishGift() {
         updatedAt: new Date().toISOString()
       };
       state.draftDirty = false;
-      try { await dbPut('lastPublished', state.published); } catch (_) { writeStored('noel-studio-last-published', state.published); }
-      await saveDraftNow();
       updatePublishUi();
       state.lastPublishWasUpdate = !saved.isNew;
       openShareModal();
@@ -674,8 +616,6 @@ async function publishGift() {
     } catch (_) { /* canonical refresh is a polish; the publish itself succeeded */ }
     state.published.snapshot = cloneDraft(state.draft);
     state.draftDirty = false;
-    try { await dbPut('lastPublished', state.published); } catch (_) { writeStored('noel-studio-last-published', state.published); }
-    await saveDraftNow();
     updatePublishUi();
     state.lastPublishWasUpdate = isUpdate;
     openShareModal();
@@ -783,8 +723,8 @@ function bindEvents() {
     const card = input.closest('.photo-card'); const i = Number(card?.dataset.index);
     if (!Number.isInteger(i) || i < 0 || i >= state.draft.photos.length) return;
     state.draft.photos[i].caption = input.value.slice(0, 42);
-    // While typing a caption, save / update the paper without reloading the 3D preview each keystroke.
-    updateCounts(); scheduleSave();
+    // While typing a caption, update the paper without reloading the 3D preview each keystroke.
+    updateCounts();
   });
   // Caption is baked into the photo texture → update the preview once the edit is committed.
   el.photoGrid.addEventListener('change', (e) => {
@@ -816,13 +756,11 @@ function bindEvents() {
   });
   el.publishBtn.addEventListener('click', publishGift);
   el.showShareBtn.addEventListener('click', () => { state.lastPublishWasUpdate = false; openShareModal(); });
-  el.resetBtn.addEventListener('click', async () => {
-    if (!confirm('要清空当前草稿并恢复为中性示例吗？这不会删除已经生成的礼物链接。')) return;
-    state.draft = cloneDraft(null); fillForm();
-    if (state.published) state.draftDirty = signature() !== signature(state.published.snapshot || cloneDraft(null));
-    else state.draftDirty = false;
-    updatePublishUi(); await saveDraftNow(); schedulePreview();
-    showToast('已恢复为示例草稿。', 'ok');
+  el.resetBtn.addEventListener('click', () => {
+    if (!confirm('要清空当前内容并恢复为全新示例吗？已经生成的礼物链接仍可打开，只是本次制作台不再关联它。')) return;
+    state.draft = cloneDraft(null); state.published = null; state.draftDirty = false; state.lastPublishWasUpdate = false;
+    fillForm(); updatePublishUi(); schedulePreview();
+    showToast('已恢复为全新示例。', 'ok');
   });
   // modal controls
   el.closePublish.addEventListener('click', closeShareModal);
@@ -854,29 +792,23 @@ function bindEvents() {
       setTimeout(() => { if (state.previewReady) postPreviewConfig(); }, 400);
     }
   });
-  window.addEventListener('beforeunload', () => { if (state.saveTimer) { try { dbPut('draft', state.draft); } catch (_) {} } });
 }
 
 // ───────────────────────────── start ─────────────────────────────
-async function init() {
-  db = await openDb();
-  let saved = await dbGet('draft');
-  if (!saved) saved = readStored('noel-studio-draft-fallback', null);
-  if (saved) state.draft = cloneDraft(saved);
-  const pub = await dbGet('lastPublished') || readStored('noel-studio-last-published', null);
-  if (pub && pub.id && pub.path && pub.editToken) {
-    state.published = { ...pub, snapshot: cloneDraft(pub.snapshot || null) };
-    state.draftDirty = signature() !== signature(state.published.snapshot);
-  }
+function init() {
+  discardLegacyLocalDraft();
   state.loaded = true;
   fillForm(); updatePublishUi(); bindEvents();
-  setSaveState('saved', saved ? '草稿已恢复' : '草稿自动保存');
   bootPreview();
   window.__NOEL_STUDIO__ = { state, previewConfig, publishGift, bootPreview };
 }
 
-init().catch((err) => {
+// Coming back through browser history must also be a fresh visit, even when
+// the previous page can be restored from the back/forward cache.
+window.addEventListener('pageshow', (event) => { if (event.persisted) window.location.reload(); });
+
+try { init(); } catch (err) {
   console.error('[studio] init failed', err);
   bindEvents(); bootPreview();
-  showToast('草稿读取失败，已为你打开一份新的示例。', 'bad', 3800);
-});
+  showToast('制作台载入遇到一点问题，已打开一份全新示例。', 'bad', 3800);
+}
