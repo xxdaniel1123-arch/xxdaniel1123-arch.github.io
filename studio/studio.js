@@ -3,8 +3,9 @@
 //  Draft → live iframe preview → sealed gift link + QR + share copy
 // ═══════════════════════════════════════════════════════════════════════════
 import {
-  DEFAULT_CONFIG, SAMPLE_PHOTOS, normalizeConfig, fillVars, getGiftTitle, encodeGiftPayload
+  DEFAULT_CONFIG, SAMPLE_PHOTOS, normalizeConfig, fillVars, getGiftTitle
 } from '../gift/js/gift-config.js';
+import QRCode from 'qrcode';
 
 const $ = (id) => document.getElementById(id);
 const STATIC_MODE = window.NOEL_STATIC === true;
@@ -13,6 +14,7 @@ const DB_NAME = 'noel-studio';
 const PHOTO_W = 900;
 const PHOTO_H = 600;
 const THEME_NAMES = { rose: '玫瑰星河', aurora: '极光烟花', pine: '松雪鎏金' };
+const DEED_API = 'https://deed.page/v1/sites';
 
 const el = {
   recipient: $('recipient'), sender: $('sender'), letter: $('letter'), sign: $('sign'),
@@ -82,7 +84,7 @@ function rawConfig() {
 function draftFromGift(gift) {
   return cloneDraft({
     recipient: gift.recipient, sender: gift.sender, theme: gift.theme, letter: gift.letter, sign: gift.sign,
-    wish: { zh: gift.wish && gift.wish.zh, zhSub: gift.wish && gift.wish.zhSub, en: gift.wish && gift.wish.en, enSub: gift.wish && gift.wish.enSub },
+  wish: { zh: gift.wish && gift.wish.zh, zhSub: gift.wish && gift.wish.zhSub, en: gift.wish && gift.wish.en, enSub: gift.wish && gift.wish.enSub },
     photos: (gift.photos || []).map(p => ({ src: p.src, caption: p.caption }))
   });
 }
@@ -99,7 +101,8 @@ function photoStamp(d = state.draft) {
 const state = {
   draft: cloneDraft(null), published: null, draftDirty: false,
   previewReady: false, previewStamp: '', previewTimer: 0, previewTimeout: 0, previewBoots: 0,
-  saveTimer: 0, toastTimer: 0, publishBusy: false, loaded: false, lastFocus: null
+  saveTimer: 0, toastTimer: 0, publishBusy: false, loaded: false, lastFocus: null,
+  qrDataUrl: '', qrFor: ''
 };
 let db = null;
 
@@ -162,17 +165,17 @@ function updatePublishUi() {
   if (STATIC_MODE) {
     if (state.published) {
       if (state.draftDirty) {
-        el.publishBtnText.textContent = '重新生成更新链接';
-        el.publishHint.textContent = '体验版没有服务器：修改后需要重新生成一条新链接，旧链接不会自动更新。';
+        el.publishBtnText.textContent = '更新这份已发布的礼物';
+        el.publishHint.textContent = '内容有改动。更新后，好友打开同一条短链接和二维码就会看到最新版本。';
       } else {
         el.publishBtnText.textContent = '查看分享卡片';
-        el.publishHint.textContent = '体验版已生成专属链接。可以复制链接或分享文案发给 TA。';
+        el.publishHint.textContent = '专属短链接与二维码已生成。可以再次复制或保存发给 TA。';
       }
       el.publishedUrlText.textContent = new URL(state.published.path, location.origin).href;
       el.publishedBar.hidden = false;
     } else {
-      el.publishBtnText.textContent = '生成专属礼物链接';
-      el.publishHint.textContent = '在浏览器里直接封装成一条专属链接，不经过服务器，也不会过期。';
+      el.publishBtnText.textContent = '生成专属短链接和二维码';
+      el.publishHint.textContent = '生成一条专属短链接和二维码。发给 TA，点开就能收到这棵树。';
       el.publishedBar.hidden = true;
     }
     return;
@@ -321,6 +324,99 @@ async function buildStaticShareConfig(raw) {
   for (const p of clean.photos) photos.push({ src: await compactPhotoForLink(p.src), caption: p.caption });
   return { ...clean, photos };
 }
+
+// ───────────────────────────── permanent short gifts ─────────────────────────────
+// Free static hosting can't mint short URLs on its own. The studio therefore
+// stores each gift document on deed.page (a static, no-expiry hosting service)
+// and keeps only an opaque random site id in the shared link. The Deed site's
+// tiny index.html forwards visitors to our GitHub Pages gift reader, while its
+// gift.json holds the exact same 300×200 WebP document as the old text link.
+function makeGiftSlug() {
+  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  const bytes = new Uint8Array(12);
+  crypto.getRandomValues(bytes);
+  return 'noel-' + Array.from(bytes, b => chars[b % chars.length]).join('');
+}
+function shortGiftTarget(slug, version) {
+  const url = new URL('../gift/', location.href);
+  url.search = '';
+  url.hash = '';
+  url.searchParams.set('gift', slug);
+  if (version) url.searchParams.set('v', version);
+  return url.href;
+}
+function deedLandingHtml(slug, version) {
+  const target = shortGiftTarget(slug, version);
+  const attr = target.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+  return '<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta name="robots" content="noindex,nofollow"><title>你的星愿圣诞礼物</title>' +
+    '<meta http-equiv="refresh" content="0;url=' + attr + '">' +
+    '<style>html,body{height:100%;margin:0}body{display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#184d5a,#06151c 68%);color:#f3e5c8;font:16px/1.8 "Noto Serif SC",serif;text-align:center}a{color:#f0cd88}</style>' +
+    '</head><body><main><p>✦ 正在打开你的星愿圣诞…</p><a href="' + attr + '">如果没有自动打开，点这里</a></main>' +
+    '<script>location.replace(' + JSON.stringify(target).replace(/</g, '\\u003c') + ');</script></body></html>';
+}
+async function saveDeedGift(compact, existing) {
+  const tryCreate = async (tries = 3) => {
+    let last = null;
+    for (let i = 0; i < tries; i++) {
+      const slug = makeGiftSlug();
+      const version = Date.now().toString(36);
+      const files = {
+        'index.html': deedLandingHtml(slug, version),
+        'gift.json': JSON.stringify({ ...compact, id: 'deed:' + slug })
+      };
+      const res = await fetch(`${DEED_API}?slug=${encodeURIComponent(slug)}&ref=noelstudio`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Client': 'NOEL Studio' },
+        body: JSON.stringify({ files })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok && data.token) {
+        const finalUrl = data.url || `https://${slug}.deed.page/`;
+        const host = new URL(finalUrl).hostname.split('.')[0];
+        return { url: finalUrl, slug: host || slug, version, editToken: data.token, isNew: true };
+      }
+      last = { status: res.status, data };
+      if (res.status !== 409) break;
+    }
+    const detail = last?.data?.message || last?.data?.code || last?.status || 'unknown';
+    throw new Error(`short-host-create-failed:${detail}`);
+  };
+
+  if (existing?.remoteSlug && existing?.editToken) {
+    const slug = existing.remoteSlug;
+    const version = Date.now().toString(36);
+    const files = {
+      'index.html': deedLandingHtml(slug, version),
+      'gift.json': JSON.stringify({ ...compact, id: 'deed:' + slug })
+    };
+    try {
+      const res = await fetch(`${DEED_API}/${encodeURIComponent(slug)}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json', 'X-Client': 'NOEL Studio',
+          'Authorization': 'Bearer ' + existing.editToken
+        },
+        body: JSON.stringify({ files })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok) {
+        return { url: data.url || `https://${slug}.deed.page/`, slug, version, editToken: existing.editToken, isNew: false };
+      }
+      // If this browser lost its owner token, don't leave the user stuck:
+      // fall through and mint a fresh short gift instead.
+      console.warn('[studio] short gift update failed, creating a new one', res.status, data.code || data.message);
+      if (![401, 403, 404].includes(res.status)) throw new Error(`short-host-update-failed:${data.message || res.status}`);
+    } catch (err) {
+      if (!String(err.message || '').includes('short-host-update-failed') && !(err instanceof TypeError)) throw err;
+      if (err instanceof TypeError) throw new Error('short-host-network');
+      throw err;
+    }
+  }
+  return tryCreate();
+}
+
 async function addFiles(fileList) {
   const files = [...fileList].filter(f => (f.type && f.type.startsWith('image/')) || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name));
   if (!files.length) { showToast('请选择图片文件（JPG / PNG / WebP）', 'bad'); return; }
@@ -449,10 +545,31 @@ function buildShareCopy() {
     `点开链接就能收到：先把声音打开，会有一场从星光开始的小小开场；这是用代码给你做的小礼物。\n${url}\n\n` +
     `—— ${cfg.sender}\n\n#星愿圣诞树 #圣诞礼物 #NOEL`;
 }
+function makeQrDataUrl(url) {
+  return QRCode.toDataURL(url, {
+    errorCorrectionLevel: 'M', margin: 1, width: 560,
+    color: { dark: '#10232b', light: '#f7f0de' }
+  });
+}
 function updateQr() {
   const url = absoluteGiftUrl();
   if (!url) return;
-  if (STATIC_MODE) { el.qrImg.removeAttribute('src'); return; }
+  if (STATIC_MODE) {
+    state.qrDataUrl = '';
+    state.qrFor = url;
+    el.qrImg.removeAttribute('src');
+    el.qrImg.alt = '正在生成礼物二维码…';
+    makeQrDataUrl(url).then((dataUrl) => {
+      if (state.qrFor !== url || absoluteGiftUrl() !== url) return;
+      state.qrDataUrl = dataUrl;
+      el.qrImg.src = dataUrl;
+      el.qrImg.alt = `打开${state.published?.snapshot?.recipient || '礼物'}的星愿圣诞二维码`;
+    }).catch((err) => {
+      console.warn('[studio] local QR generation failed', err);
+      showToast('二维码生成失败，请刷新后再试。', 'bad', 3600);
+    });
+    return;
+  }
   el.qrImg.src = `/api/qr?url=${encodeURIComponent(url)}`;
   el.qrImg.alt = `打开${state.published?.snapshot?.recipient || '礼物'}的星愿圣诞二维码`;
 }
@@ -468,11 +585,12 @@ function openShareModal() {
     ? '刚才的修改已经同步到同一条专属链接。之前发出去的链接和二维码依然有效，打开就是最新版本。'
     : '把这条专属链接发给 TA，或者直接保存二维码。打开的瞬间，星光会替你开场。';
   el.pmNote.textContent = '这是一条只属于你们的地址。以后回到制作台修改内容，再点「更新」，同一条链接就会换成新版本。';
-  el.publishModal.classList.toggle('is-static', STATIC_MODE);
+  el.publishModal.classList.remove('is-static');
   if (STATIC_MODE) {
-    el.pmodalTitle.textContent = '星愿已经封装好了。';
-    el.pmodalDesc.textContent = '把这条专属链接复制给 TA。整份礼物都在链接里，不经过服务器，也不会过期。';
-    el.pmNote.textContent = '这是无服务器的体验版：链接会很长，建议点「复制链接」或「复制微信分享文案」发送，暂不支持二维码。修改后请重新生成新链接。';
+    el.pmodalDesc.textContent = wasUpdate
+      ? '刚才的修改已经同步到同一条专属短链接。之前发出去的链接和二维码依然有效，打开就是最新版本。'
+      : '把这条专属短链接发给 TA，或者直接保存二维码。打开的瞬间，星光会替你开场。';
+    el.pmNote.textContent = '短链接和二维码只指向你们这一份礼物。以后回到制作台修改内容，再点「更新」，同一条链接和二维码就会换成最新版本。';
   }
   state.lastFocus = document.activeElement;
   el.publishModal.classList.add('open');
@@ -496,20 +614,30 @@ async function publishGift() {
   try {
     if (STATIC_MODE) {
       const compact = await buildStaticShareConfig(rawConfig());
-      const token = await encodeGiftPayload(compact);
-      const url = new URL('../gift/', location.href);
-      url.hash = 'gift=' + token;
-      const path = url.pathname + url.search + url.hash;
-      if (url.href.length > 1_800_000) throw new Error('照片太多啦，链接超出浏览器长度限制。可以先减少照片再试。');
+      let saved;
+      try {
+        saved = await saveDeedGift(compact, isUpdate ? state.published : null);
+      } catch (err) {
+        console.warn('[studio] short-host publish failed', err);
+        throw new Error('短链接服务暂时没有回应，请检查网络后再试一次。你刚刚写的草稿已经保存在本机。');
+      }
+      const url = saved.url;
       state.published = {
-        id: 'static-' + Date.now(), path, editToken: '', snapshot: cloneDraft(state.draft),
-        createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
+        id: 'deed:' + saved.slug, path: url, editToken: saved.editToken,
+        remote: 'deed', remoteSlug: saved.slug, remoteVersion: saved.version,
+        snapshot: cloneDraft(state.draft),
+        createdAt: state.published?.createdAt || new Date().toISOString(),
+        updatedAt: new Date().toISOString()
       };
       state.draftDirty = false;
+      try { await dbPut('lastPublished', state.published); } catch (_) { writeStored('noel-studio-last-published', state.published); }
+      await saveDraftNow();
       updatePublishUi();
-      state.lastPublishWasUpdate = false;
+      state.lastPublishWasUpdate = !saved.isNew;
       openShareModal();
-      showToast(`礼物已封装！链接长度约 ${Math.round(url.href.length / 1024)} KB，请复制发送。`, 'ok', 4400);
+      showToast(saved.isNew
+        ? '礼物封装完成，专属短链接与二维码已生成。'
+        : '已更新到原来的短链接。', 'ok', 3600);
       return;
     }
     const payload = rawConfig();
@@ -581,12 +709,19 @@ async function copyText(text, okMessage = '已复制到剪贴板') {
 async function downloadQr() {
   const url = absoluteGiftUrl(); if (!url) return;
   try {
-    const res = await fetch(`/api/qr?url=${encodeURIComponent(url)}`);
-    if (!res.ok) throw new Error('二维码生成失败');
-    const blob = await res.blob(); const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = `noel-${state.published?.snapshot?.recipient || 'gift'}-qr.png`;
+    let href, revoke = false;
+    if (STATIC_MODE) {
+      href = (state.qrDataUrl && state.qrFor === url) ? state.qrDataUrl : await makeQrDataUrl(url);
+      if (state.qrFor === url) state.qrDataUrl = href;
+    } else {
+      const res = await fetch(`/api/qr?url=${encodeURIComponent(url)}`);
+      if (!res.ok) throw new Error('二维码生成失败');
+      href = URL.createObjectURL(await res.blob()); revoke = true;
+    }
+    const a = document.createElement('a');
+    a.href = href; a.download = `noel-${state.published?.snapshot?.recipient || 'gift'}-qr.png`;
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    if (revoke) setTimeout(() => URL.revokeObjectURL(href), 3000);
     showToast('二维码已保存。');
   } catch (err) { showToast('二维码保存失败，请长按或右键图片另存。', 'bad', 3600); }
 }

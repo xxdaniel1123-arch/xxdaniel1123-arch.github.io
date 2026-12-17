@@ -130,6 +130,19 @@ export async function loadGiftConfig() {
   const packed = hashParams.get('gift');
   if (packed) return normalizeConfig(await decodeGiftPayload(packed));
   const params = new URLSearchParams(location.search);
+  // Permanent short links: the Studio stores the gift document on its static
+  // hosting space and only puts an opaque, random site id in the address.
+  // Keep accepting the old #gift= payloads above so links already sent still work.
+  const remote = params.get('gift');
+  if (remote) {
+    if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(remote)) throw new Error('gift-id-invalid');
+    const version = params.get('v');
+    const file = `https://${remote}.deed.page/gift.json` +
+      (version && /^[a-z0-9-]{1,40}$/i.test(version) ? `?v=${encodeURIComponent(version)}` : '');
+    const res = await fetch(file, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`gift-not-found:${res.status}`);
+    return normalizeConfig(await res.json());
+  }
   if (params.get('embed') === '1') {
     try {
       const saved = JSON.parse(sessionStorage.getItem('noel-studio-preview') || 'null');

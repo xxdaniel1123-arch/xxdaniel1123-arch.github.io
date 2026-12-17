@@ -536,9 +536,3 @@ input[type="text"]:focus, textarea:focus {
   .stage-btn span { display: none; }
   .panel-intro h1 { font-size: 31px; }
 }
-
-/* Static public edition: the whole gift lives in the copied link, so no QR. */
-.pmodal.is-static .pm-qr-col,
-.pmodal.is-static #downloadQrBtn { display: none; }
-.pmodal.is-static .pm-main { grid-template-columns: minmax(0, 1fr); }
-.pmodal.is-static .pm-link-row input { font-size: 10px; }
