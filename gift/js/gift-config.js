@@ -53,7 +53,7 @@ export function normalizeConfig(raw) {
   const theme = ['rose', 'aurora', 'pine'].includes(src.theme) ? src.theme : 'aurora';
   const wish = src.wish && typeof src.wish === 'object' ? src.wish : {};
   const rawPhotos = Array.isArray(src.photos) ? src.photos : DEFAULT_CONFIG.photos;
-  const photos = rawPhotos.slice(0, 8).map((p, i) => {
+  const photos = rawPhotos.slice(0, 12).map((p, i) => {
     const rawSrc = p && typeof p.src === 'string' ? p.src : '';
     const safeSrc = /^data:image\/(?:jpeg|png|webp);base64,/i.test(rawSrc) || /^\/(?:gift\/assets\/photos|uploads)\//.test(rawSrc)
       ? rawSrc : SAMPLE_PHOTOS[i % SAMPLE_PHOTOS.length].src;

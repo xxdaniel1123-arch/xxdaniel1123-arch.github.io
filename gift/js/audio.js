@@ -5,7 +5,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 export class Soundscape {
-  constructor({ bgmElement = null, bgmVolume = 0.62 } = {}) {
+  constructor({ bgmElement = null, bgmVolume = 0.85 } = {}) {
     this.ctx = null;
     this.master = null;
     this.convolver = null;

@@ -608,10 +608,16 @@ export function createTreeScene(canvas, options = {}) {
     { caption: 'Christmas Eve feast', src: 'assets/photos/photo-5.jpg', x: -0.30, y: -2.37, rot: 0.06, s: 0.83 },
     { caption: 'Reindeer in the pines', src: 'assets/photos/photo-6.jpg', x: 2.20, y: -2.24, rot: -0.08, s: 0.85 },
     { caption: 'A walk in the snow', src: 'assets/photos/photo-7.jpg', x: -1.52, y: 2.13, rot: -0.07, s: 0.76 },
-    { caption: 'Gifts & wonder', src: 'assets/photos/photo-8.jpg', x: 2.26, y: 0.42, rot: 0.11, s: 0.82 }
+    { caption: 'Gifts & wonder', src: 'assets/photos/photo-8.jpg', x: 2.26, y: 0.42, rot: 0.11, s: 0.82 },
+    // Four extra outer-arc portraits turn the original octet into a fuller
+    // twelve-photo halo. They sit between the existing cards, never on the star.
+    { caption: 'Snowlight', src: 'assets/photos/photo-7.jpg', x: -3.08, y: 1.30, rot: -0.05, s: 0.72 },
+    { caption: 'Golden hour', src: 'assets/photos/photo-2.jpg', x: 3.08, y: 1.30, rot: 0.05, s: 0.72 },
+    { caption: 'Warm wishes', src: 'assets/photos/photo-3.jpg', x: -3.08, y: -0.78, rot: 0.05, s: 0.72 },
+    { caption: 'Winter glow', src: 'assets/photos/photo-6.jpg', x: 3.08, y: -1.56, rot: -0.05, s: 0.72 }
   ];
   const supplied = Array.isArray(options.photos) && options.photos.length
-    ? options.photos.slice(0, 8)
+    ? options.photos.slice(0, 12)
     : MEMORY_LAYOUT.map(m => ({ src: m.src, caption: m.caption, isCn: false }));
   const DEFAULT_MEMORIES = supplied.map((p, i) => ({
     ...MEMORY_LAYOUT[i],
@@ -684,15 +690,12 @@ export function createTreeScene(canvas, options = {}) {
   buildDefaultPhotos();
 
   function extraCompact(index) {
-    const k = index - DEFAULT_MEMORIES.length;
-    const ang = k * 2.399 + 0.35;
-    const rad = 1.05 + 0.44 * Math.sqrt(k + 1.2);
-    const x = clamp(Math.cos(ang) * rad * 1.58, -3.05, 3.05);
-    const y = clamp(0.05 + Math.sin(ang) * rad * 1.08, -2.35, 2.35);
-    return { x, y, rot: ((k % 3) - 1) * 0.085, s: 0.70 + (k % 3) * 0.035 };
+    const slot = MEMORY_LAYOUT[index % MEMORY_LAYOUT.length];
+    return { x: slot.x, y: slot.y, rot: slot.rot, s: slot.s };
   }
 
   function addPhoto({ src, caption, cn = '', isCn = false }) {
+    if (photos.length >= MEMORY_LAYOUT.length) return null;
     const index = photos.length;
     const compact = extraCompact(index);
     const gal = { r: 2.8 + ((index * 3) % 5) * 0.42, ang: index * 2.399 + 0.5, y: ((index * 0.618) % 1 - 0.5) * 2.2, phase: index * 1.13 };
@@ -1297,6 +1300,11 @@ export function createTreeScene(canvas, options = {}) {
     for (const p of photos) {
       const i = p.index;
       let tx, ty, tz, ts, tr, alphaT = photoVisibility;
+      // On phones the four outer-arc portraits tuck in slightly so all twelve
+      // stay inside the narrow frame; desktop keeps the wider halo.
+      const compactX = s.phone && i >= 8 ? p.compact.x * 0.86 : p.compact.x;
+      const compactY = p.compact.y;
+      const compactS = s.phone && i >= 8 ? p.compact.s * 0.88 : p.compact.s;
       const hover = s.hoverIndex === i && (s.mode === 'compact' || s.mode === 'galaxy');
       if (s.mode === 'memory' && i === s.selected) {
         tx = 0; ty = 0.06; tz = 1.6; ts = MEMORY_SCALE * (s.memoryZoom || 1); tr = 0; alphaT = 1;
@@ -1311,12 +1319,12 @@ export function createTreeScene(canvas, options = {}) {
         const ang = p.gal.ang + time * (0.055 + 0.06 * rg) * s.spin;
         const gx = Math.cos(ang) * rg, gy = p.gal.y + Math.sin(time * 0.7 + ang * 3 + p.gal.phase) * 0.2, gz = Math.sin(ang) * rg * 0.55;
         const e = s.expansion;
-        tx = lerp(p.compact.x, gx, e); ty = lerp(p.compact.y, gy, e); tz = lerp(0.55, gz, e);
-        ts = lerp(p.compact.s, 0.84 + 0.07 * Math.sin(time * 0.8 + i), e) * (hover ? 1.07 : 1);
+        tx = lerp(compactX, gx, e); ty = lerp(compactY, gy, e); tz = lerp(0.55, gz, e);
+        ts = lerp(compactS, 0.84 + 0.07 * Math.sin(time * 0.8 + i), e) * (hover ? 1.07 : 1);
         tr = p.compact.rot * (1 - e);
       } else {
-        tx = p.compact.x; ty = p.compact.y + Math.sin(time * 0.8 + i * 1.7) * 0.028; tz = 0.55;
-        ts = p.compact.s * (hover ? 1.09 : 1) + 0.006 * Math.sin(time * 0.9 + i);
+        tx = compactX; ty = compactY + Math.sin(time * 0.8 + i * 1.7) * 0.028; tz = 0.55;
+        ts = compactS * (hover ? 1.09 : 1) + 0.006 * Math.sin(time * 0.9 + i);
         tr = p.compact.rot + 0.012 * Math.sin(time * 0.7 + i * 1.1);
       }
       const aRate = 1 - Math.exp(-dt * (alphaT > p.alpha ? 2.6 : 3.8));

@@ -9,7 +9,7 @@ import QRCode from 'qrcode';
 
 const $ = (id) => document.getElementById(id);
 const STATIC_MODE = window.NOEL_STATIC === true;
-const MAX_PHOTOS = 8;
+const MAX_PHOTOS = 12;
 const DB_NAME = 'noel-studio';
 const PHOTO_W = 900;
 const PHOTO_H = 600;
@@ -421,9 +421,9 @@ async function addFiles(fileList) {
   const files = [...fileList].filter(f => (f.type && f.type.startsWith('image/')) || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name));
   if (!files.length) { showToast('请选择图片文件（JPG / PNG / WebP）', 'bad'); return; }
   const room = MAX_PHOTOS - state.draft.photos.length;
-  if (room <= 0) { showToast('最多挂 8 张照片。先移除一张，再添加新的吧。', 'bad'); return; }
+  if (room <= 0) { showToast('最多挂 12 张照片。先移除一张，再添加新的吧。', 'bad'); return; }
   const batch = files.slice(0, room);
-  if (files.length > room) showToast(`最多 8 张，这次先处理前 ${room} 张。`, 'ok', 3600);
+  if (files.length > room) showToast(`最多 12 张，这次先处理前 ${room} 张。`, 'ok', 3600);
   const oldText = el.addPhotoBtn.textContent;
   el.addPhotoBtn.disabled = true; el.addPhotoBtn.textContent = `正在装框 0 / ${batch.length}`;
   let failed = 0, done = 0;
@@ -762,7 +762,7 @@ function bindEvents() {
       if (existing.has(s.src)) continue;
       state.draft.photos.push({ src: s.src, caption: s.caption }); existing.add(s.src); added++;
     }
-    if (!added) { showToast(state.draft.photos.length >= MAX_PHOTOS ? '已经挂满 8 张啦，先移除一张再换新的。' : '示例照片已经都在树上了。', 'ok', 2600); return; }
+    if (!added) { showToast(state.draft.photos.length >= MAX_PHOTOS ? '已经挂满 12 张啦，先移除一张再换新的。' : '示例照片已经都在树上了。', 'ok', 2600); return; }
     renderPhotos(); markDirty({ photos: true });
     showToast(`又挂上了 ${added} 张冬日示例照片。`, 'ok');
   });

@@ -17,6 +17,7 @@ const $ = (id) => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const INTRO_DURATION = 8.8;
 const DB_STORE = 'photos';
+const MAX_PHOTOS = 12;
 const IS_EMBED = new URLSearchParams(location.search).get('embed') === '1';
 
 // Every personalised keepsake boots from one config document. The neutral
@@ -213,6 +214,8 @@ try {
 }
 const themeFX = createThemeFX($('fxCanvas'));
 window.__NOEL__ = { tree, App, classifyLandmarks, themeFX };
+// Show the real number of portraits in the gift (8–12), not just the markup default.
+refreshCount();
 
 // ───────────────────────────── studio live preview ─────────────────────────────
 // The studio embeds this page and can hot-swap words / theme without replaying
@@ -259,7 +262,7 @@ syncDeviceProfile();
 window.addEventListener('resize', syncDeviceProfile);
 
 const bgm = document.getElementById('bgm');
-const sound = new Soundscape({ bgmElement: bgm, bgmVolume: 0.62 });
+  const sound = new Soundscape({ bgmElement: bgm, bgmVolume: 0.85 });
 window.__NOEL__.sound = sound;
 window.__NOEL__.bgm = bgm;
 
@@ -712,9 +715,13 @@ function refreshCount() {
 async function handleFiles(fileList) {
   const files = Array.from(fileList || []).filter(f => (f.type && f.type.startsWith('image/')) || /\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name || ''));
   if (!files.length) { showToast('请选择 JPG / PNG / WebP 图片文件'); return; }
+  const room = Math.max(0, MAX_PHOTOS - tree.getPhotoCount());
+  if (room === 0) { showToast('已经挂满 12 张照片啦，先移除一张再添加吧'); fileInput.value = ''; return; }
+  const queue = files.slice(0, room);
+  const overflow = files.length - queue.length;
   let added = 0;
-  showToast(`正在把 ${files.length} 张照片挂上圣诞树…`, 2200);
-  for (const file of files) {
+  showToast(`正在把 ${queue.length} 张照片挂上圣诞树…`, 2200);
+  for (const file of queue) {
     try {
       if (file.size > 25 * 1024 * 1024) { showToast(`「${file.name}」大于 25MB，已跳过`); continue; }
       const raw = await readAsDataURL(file);
@@ -734,7 +741,7 @@ async function handleFiles(fileList) {
   fileInput.value = '';
   if (added > 0) {
     tree.pulse(0.4);
-    showToast(`✨ 已挂上 ${added} 张新记忆，现在共有 ${tree.getPhotoCount()} 张 ✨（已保存在本机浏览器）`, 3600);
+    showToast(`✨ 已挂上 ${added} 张新记忆，现在共有 ${tree.getPhotoCount()} 张 ✨${overflow ? '（已达 12 张上限）' : '（已保存在本机浏览器）'}`, 3600);
     sound.chime('star');
   }
 }
@@ -743,13 +750,16 @@ async function loadStoredPhotos() {
     const list = await idbGetAll();
     if (!list || !list.length) return;
     list.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+    let restored = 0;
     for (const rec of list) {
+      if (tree.getPhotoCount() >= MAX_PHOTOS) break;
       try {
         tree.addPhoto({ src: rec.src, caption: rec.caption || 'My memory', cn: rec.caption || '', isCn: !!rec.isCn });
+        restored++;
       } catch (e) { console.warn('[NOEL] restore failed', e); }
     }
     refreshCount();
-    if (list.length) setTimeout(() => showToast(`已从本机恢复你上传的 ${list.length} 张照片 ✨`, 2800), 600);
+    if (restored) setTimeout(() => showToast(`已从本机恢复你上传的 ${restored} 张照片 ✨`, 2800), 600);
   } catch (err) { console.warn('[NOEL] idb load skipped', err); }
 }
 
@@ -850,10 +860,10 @@ btnSound.addEventListener('click', async () => {
   if (on) {
     btnSound.textContent = '♪ 音乐开';
     sound.chime('night');
-    showToast('🎵 正在播放《赴空的信》— 胡茄子', 2600);
+    showToast('BGM已开启');
   } else {
     btnSound.textContent = '♪ 音乐';
-    showToast('音乐已暂停');
+    showToast('BGM已暂停');
   }
 });
 
