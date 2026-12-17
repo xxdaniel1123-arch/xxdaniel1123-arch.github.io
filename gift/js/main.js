@@ -137,9 +137,9 @@ async function idbClear() {
 // ───────────────────────────── DOM refs ─────────────────────────────
 const canvas = $('scene');
 const video = $('camVideo');
-const camOverlay = $('camOverlay');
 const cameraCard = $('cameraCard');
 const camEnable = $('camEnable');
+const camEnableLabel = $('camEnableLabel');
 const camStatus = $('camStatus');
 const handStatus = $('handStatus');
 const camProgress = $('camProgress');
@@ -269,7 +269,9 @@ window.__NOEL__.bgm = bgm;
 let gesture = null;
 try {
   gesture = new GestureController({
-    video, overlay: camOverlay,
+    // The self-view is intentionally never displayed or drawn. Frames go straight
+    // from the off-screen local sensor into MediaPipe for gesture classification.
+    video, overlay: null,
     onLabel: onGestureLabel,
     onGesture: (name, info) => handleGesture(name, info),
     onStatus: onCameraStatus,
@@ -568,30 +570,39 @@ function onGestureLabel(label, opts = {}) {
 function onCameraStatus(status, detail = '') {
   App.camState = status;
   if (status === 'loading') {
-    cameraCard.classList.add('is-live');
+    cameraCard.classList.remove('is-live');
     cameraCard.classList.add('is-loading');
     if (!App.preloadInfo) cameraCard.classList.remove('is-warming');
     camStatus.textContent = detail || '正在开启摄像头…';
     handStatus.textContent = detail.includes('就绪，正在开启') ? '模型已就绪，正在开启摄像头…'
       : detail.includes('模型') ? '模型加载中，请稍候…' : '请允许浏览器使用摄像头';
     camEnable.disabled = true;
-    camEnable.textContent = '正在开启…';
+    camEnableLabel.textContent = '正在开启…';
+    camEnable.title = '正在开启本机手势识别…';
+    camEnable.setAttribute('aria-pressed', 'false');
     camEnable.classList.remove('is-ready');
   } else if (status === 'live') {
     cameraCard.classList.add('is-live'); cameraCard.classList.remove('is-loading');
     cameraCard.classList.remove('is-warming');
     App.preloadInfo = null;
-    camStatus.textContent = 'Camera on';
-    handStatus.textContent = '把手举到镜头前 ✋';
-    camEnable.disabled = false; camEnable.textContent = '开启手势摄像头';
+    camStatus.textContent = '画面不显示 · 本机识别中';
+    handStatus.textContent = '已可手势操作 · 举手试试';
+    camEnable.disabled = false; camEnableLabel.textContent = '手势已开启';
+    camEnable.querySelector('.cam-enable-ico').textContent = '✓';
+    camEnable.title = '手势控制进行中 · 点击可关闭摄像头';
+    camEnable.setAttribute('aria-pressed', 'true');
     camEnable.classList.remove('is-ready');
+    showToast('✨ 手势已开启，现在可以隔空控树了', 3200);
   } else if (status === 'off') {
     cameraCard.classList.remove('is-live', 'is-loading');
     if (!App.preloadInfo) cameraCard.classList.remove('is-warming');
-    camStatus.textContent = 'Camera off';
+    camStatus.textContent = '手势未开启';
     const warmed = !!(gesture && gesture.preloadState === 'ready');
-    handStatus.textContent = warmed ? '手势模型已就绪 ⚡' : '开启后即可隔空控树';
-    camEnable.disabled = false; camEnable.textContent = '开启手势摄像头';
+    handStatus.textContent = warmed ? '模型已就绪 · 点按钮开启 ⚡' : '开启后即可手势控树';
+    camEnable.disabled = false; camEnableLabel.textContent = '开启手势摄像头';
+    camEnable.querySelector('.cam-enable-ico').textContent = '✋';
+    camEnable.title = '开启本机手势识别（画面不会显示，也不会上传）';
+    camEnable.setAttribute('aria-pressed', 'false');
     camEnable.classList.toggle('is-ready', warmed);
     gestureChip.classList.remove('hot', 'vdetect');
     gestureChip.textContent = 'No gesture';
@@ -599,8 +610,11 @@ function onCameraStatus(status, detail = '') {
     cameraCard.classList.remove('is-live', 'is-loading');
     cameraCard.classList.remove('is-warming');
     App.preloadInfo = null;
-    camStatus.textContent = 'Camera unavailable';
-    camEnable.disabled = false; camEnable.textContent = '重新尝试';
+    camStatus.textContent = '手势未开启';
+    camEnable.disabled = false; camEnableLabel.textContent = '重新尝试';
+    camEnable.querySelector('.cam-enable-ico').textContent = '↻';
+    camEnable.title = '重新尝试开启本机手势识别';
+    camEnable.setAttribute('aria-pressed', 'false');
   }
 }
 function onGesturePreload(state, info) {
@@ -637,19 +651,19 @@ function onGesturePreload(state, info) {
   // Only decorate the idle camera card; live / error states own the text.
   if (App.camState !== 'off') return;
   if (state === 'ready') {
-    handStatus.textContent = '手势模型已就绪 ⚡';
+    handStatus.textContent = '模型已就绪 · 点按钮开启 ⚡';
     camEnable.classList.add('is-ready');
   } else if (state === 'idle') {
     handStatus.textContent = '手势模型准备失败，点击重试';
     camEnable.classList.remove('is-ready');
   } else {
-    handStatus.textContent = '开启后即可隔空控树';
+    handStatus.textContent = '开启后即可手势控树';
     camEnable.classList.remove('is-ready');
   }
 }
 function onHandPresence(present) {
   if (App.camState === 'live') {
-    handStatus.textContent = present ? 'Hand detected' : '把手举到镜头前 ✋';
+    handStatus.textContent = present ? '已识别到你的手 ✋' : '已可手势操作 · 举手试试';
   }
 }
 function onCameraError(err) {
@@ -1112,9 +1126,6 @@ window.addEventListener('keydown', (e) => {
 
 // camera button
 camEnable.addEventListener('click', toggleCamera);
-$('camStop').addEventListener('click', () => {
-  if (gesture && (App.camState === 'live' || App.camState === 'loading')) gesture.stop();
-});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     if (App.camState === 'live' || App.camState === 'loading') { if (gesture) gesture.stop(); }

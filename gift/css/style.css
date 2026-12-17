@@ -463,81 +463,66 @@ body[data-mode="intro"] .dock {
 .mini-actions button[aria-pressed="true"] { color: var(--gold); border-color: rgba(246, 216, 150, .45); background: rgba(60, 48, 25, .5); }
 .mini-actions button:last-child { flex: 0 0 34px; font-size: 15px; }
 
-/* ───────────────────────────── 11. CAMERA CARD (BOTTOM-LEFT) ───────────────────────────── */
+/* ───────────────────────────── 11. PRIVATE GESTURE SWITCH (BOTTOM-LEFT) ───────────────────────────── */
+/* Only a switch + readable live status. The camera sensor stays off-screen. */
 .camera-card {
   position: fixed; left: clamp(12px, 1.5vw, 26px); bottom: 86px; z-index: 35;
-  width: clamp(232px, 15.6vw, 292px);
-  border-radius: 17px; overflow: hidden;
-  background: linear-gradient(180deg, rgba(10, 33, 41, .82), rgba(4, 17, 24, .94));
-  border: 1px solid rgba(190, 230, 226, .20);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, .42), inset 0 0 0 1px rgba(255, 255, 255, .03);
+  width: clamp(248px, 17vw, 304px);
+  padding: 13px;
+  border-radius: 17px;
+  background: linear-gradient(180deg, rgba(10, 33, 41, .86), rgba(4, 17, 24, .96));
+  border: 1px solid rgba(190, 230, 226, .22);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .42), inset 0 0 0 1px rgba(255, 255, 255, .035);
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  transition: opacity .8s ease, transform .8s ease;
+  transition: opacity .8s ease, transform .8s ease, border-color .35s ease, box-shadow .35s ease;
 }
-.cam-frame {
-  position: relative; height: clamp(112px, 9.2vw, 172px);
-  background:
-    radial-gradient(ellipse at 50% 45%, rgba(52, 112, 118, .55), transparent 72%),
-    linear-gradient(160deg, #0b2731, #05141c);
-  overflow: hidden;
+.camera-card.is-live { border-color: rgba(125, 240, 187, .36); box-shadow: 0 18px 48px rgba(0, 0, 0, .42), 0 0 34px rgba(91, 220, 162, .10); }
+.cam-source {
+  position: fixed; left: -10000px; top: -10000px;
+  width: 1px; height: 1px; opacity: 0; pointer-events: none;
 }
-#camVideo {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; display: block;
-  transform: scaleX(-1); opacity: 0; transition: opacity .5s ease;
-  background: #07151c;
-}
-.camera-card.is-live #camVideo { opacity: 1; }
-#camOverlay { position: absolute; inset: 0; width: 100%; height: 100%; transform: scaleX(-1); pointer-events: none; }
-.cam-stop {
-  position: absolute; left: 10px; top: 10px; z-index: 4;
-  width: 25px; height: 25px; border-radius: 50%; padding: 0;
-  display: grid; place-items: center; font-size: 11px; line-height: 1; cursor: pointer;
-  color: #f8f1de; background: rgba(4, 15, 20, .62); border: 1px solid rgba(255, 255, 255, .2);
-  opacity: 0; visibility: hidden; transition: opacity .3s ease, background .2s, border-color .2s;
-}
-.camera-card.is-live .cam-stop { opacity: 1; visibility: visible; }
-.cam-stop:hover { background: rgba(96, 34, 30, .82); border-color: rgba(255, 214, 170, .7); }
-.cam-idle {
-  position: absolute; inset: 0; z-index: 2;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
-  text-align: center; transition: opacity .45s ease, visibility .45s;
-}
-.camera-card.is-live .cam-idle { opacity: 0; visibility: hidden; }
-.cam-idle-glyph { font-size: clamp(22px, 2vw, 32px); line-height: 1; opacity: .8; filter: grayscale(1) brightness(2.6) sepia(.3); animation: idleWave 3.4s ease-in-out infinite; }
-@keyframes idleWave { 0%, 100% { transform: rotate(-7deg) translateY(0); } 50% { transform: rotate(7deg) translateY(-3px); } }
+.cam-meta { display: flex; flex-direction: column; }
 .cam-enable {
-  padding: 7px 14px; border-radius: 999px; border: 1px solid rgba(252, 228, 170, .55);
-  background: rgba(52, 42, 20, .55); color: #ffefcf; font-size: 12px; font-weight: 600;
-  letter-spacing: .03em; cursor: pointer; transition: background .25s, border-color .25s, transform .25s;
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  width: 100%; min-height: 43px; padding: 10px 14px;
+  border-radius: 12px; border: 1px solid rgba(252, 228, 170, .62);
+  background: linear-gradient(180deg, rgba(86, 67, 31, .76), rgba(48, 37, 18, .76));
+  color: #fff0cc; font-family: inherit; font-size: 13px; font-weight: 700;
+  letter-spacing: .055em; cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 241, 200, .14), 0 7px 18px rgba(0, 0, 0, .22);
+  transition: background .3s, border-color .3s, box-shadow .3s, transform .3s;
 }
-.cam-enable:hover { background: rgba(106, 82, 34, .72); border-color: var(--gold); transform: translateY(-1px); }
-.cam-enable.is-ready { border-color: rgba(255, 222, 150, .9); box-shadow: 0 0 0 3px rgba(255, 213, 130, .10), 0 0 18px rgba(255, 208, 120, .28); }
-.cam-enable:disabled { opacity: .55; cursor: progress; }
-.cam-idle small { font-size: 9px; letter-spacing: .08em; color: var(--muted); }
-.cam-private {
-  position: absolute; right: 10px; top: 10px; z-index: 2; pointer-events: none;
-  padding: 3px 7px; border-radius: 6px; font-size: 8px; letter-spacing: .18em;
-  color: rgba(255, 243, 213, .82); background: rgba(4, 15, 20, .55); border: 1px solid rgba(255, 255, 255, .12);
+.cam-enable:hover { background: linear-gradient(180deg, rgba(110, 85, 38, .86), rgba(60, 45, 20, .84)); border-color: var(--gold); transform: translateY(-1px); }
+.cam-enable-ico { font-size: 16px; line-height: 1; flex: none; }
+.cam-enable.is-ready { border-color: rgba(255, 222, 150, .95); box-shadow: inset 0 1px 0 rgba(255, 241, 200, .18), 0 0 0 3px rgba(255, 213, 130, .10), 0 0 22px rgba(255, 208, 120, .26); }
+.cam-enable:disabled { opacity: .65; cursor: progress; transform: none; }
+.camera-card.is-live .cam-enable {
+  border-color: rgba(125, 240, 187, .68); color: #eafff3;
+  background: linear-gradient(180deg, rgba(18, 86, 70, .76), rgba(10, 54, 47, .82));
+  box-shadow: inset 0 1px 0 rgba(215, 255, 234, .12), 0 0 0 3px rgba(125, 240, 187, .09), 0 0 22px rgba(125, 240, 187, .18);
 }
-.cam-meta { padding: 10px 13px 12px; }
-.cam-row { display: flex; align-items: center; gap: 7px; font-size: 12px; color: #f8f1de; letter-spacing: .02em; }
+.camera-card.is-live .cam-enable:hover { border-color: #a5ffda; background: linear-gradient(180deg, rgba(23, 102, 84, .84), rgba(12, 63, 54, .88)); }
+.camera-card.is-live .cam-enable-ico { color: #9fffd0; font-size: 17px; font-weight: 800; }
+.cam-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.cam-row.primary { margin-top: 10px; font-size: 12.5px; color: #f8f1de; letter-spacing: .015em; }
 .cam-row .dot { width: 7px; height: 7px; border-radius: 50%; background: #76858a; flex: none; transition: background .3s, box-shadow .3s; }
 .camera-card.is-live .cam-row .dot { background: #7df0bb; box-shadow: 0 0 9px rgba(125, 240, 187, .9); }
-.cam-row .cam-note { margin-left: auto; font-size: 9px; color: var(--faint); letter-spacing: .06em; }
-.cam-row.second { margin-top: 6px; align-items: center; color: var(--muted); font-size: 10.5px; }
 #handStatus { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.camera-card.is-live #handStatus { color: #edfff6; font-weight: 600; }
+.cam-row.secondary { margin-top: 7px; font-size: 10px; color: var(--muted); letter-spacing: .03em; }
+.cam-row.secondary .cam-note { margin-left: auto; font-size: 9px; color: var(--faint); letter-spacing: .04em; white-space: nowrap; }
 .gchip {
-  flex: none; display: inline-flex; align-items: center; height: 21px; padding: 0 8px;
+  display: none; flex: none; align-items: center; height: 21px; padding: 0 8px;
   border-radius: 6px; font-size: 10px; letter-spacing: .04em;
   background: rgba(246, 216, 150, .13); color: #f3e0b7; border: 1px solid rgba(246, 216, 150, .24);
   white-space: nowrap; transition: background .25s, color .25s, border-color .25s, box-shadow .25s;
 }
-.gchip.hot { color: #201b0e; background: #ffe3a6; border-color: #fff1cc; box-shadow: 0 0 16px rgba(255, 215, 140, .55); font-weight: 700; }
+.gchip.hot { display: inline-flex; color: #201b0e; background: #ffe3a6; border-color: #fff1cc; box-shadow: 0 0 16px rgba(255, 215, 140, .55); font-weight: 700; }
 .gchip.vdetect { letter-spacing: .06em; }
 .cam-progress {
   position: absolute; left: 0; right: 0; bottom: 0; height: 3px; z-index: 6; pointer-events: none;
   background: rgba(246, 216, 150, .10); opacity: 0; transition: opacity .35s ease;
+  border-radius: 0 0 17px 17px; overflow: hidden;
 }
 .camera-card.is-warming .cam-progress { opacity: 1; }
 .cam-progress i {
@@ -645,10 +630,8 @@ kbd {
   .guide { overflow-x: auto; min-height: 58px; padding: 6px 8px; }
   .guide-item { flex: 1 0 auto; padding: 4px 10px; }
   .guide-item .g-text b { font-size: 11px; }
-  .camera-card { width: 178px; bottom: 68px; left: 8px; }
-  .cam-frame { height: 108px; }
-  .cam-row.second { display: none; }
-  .cam-row .cam-note { display: none; }
+  .camera-card { width: clamp(220px, 30vw, 244px); bottom: 68px; left: 8px; }
+  .cam-row.secondary { display: none; }
   .right-ctl { width: 166px; bottom: 68px; right: 8px; }
   .up-text small { display: none; }
   .mini-actions button { font-size: 9.5px; }
@@ -665,12 +648,11 @@ kbd {
   .topbar { padding: 12px 12px 4px; }
   .pill.memcount { display: none; }
   #hud { top: 58px; left: 10px; transform: scale(.9); transform-origin: left top; }
-  .camera-card { width: 142px; bottom: 62px; border-radius: 13px; }
-  .cam-frame { height: 88px; }
-  .cam-meta { padding: 7px 9px; }
-  .cam-row { font-size: 10.5px; }
-  .cam-idle small { display: none; }
-  .cam-enable { font-size: 10px; padding: 5px 10px; }
+  .camera-card { width: clamp(146px, 43vw, 178px); bottom: 62px; border-radius: 13px; padding: 9px 10px; }
+  .cam-enable { min-height: 38px; padding: 8px 6px; gap: 6px; font-size: 11.5px; border-radius: 10px; }
+  .cam-enable-ico { font-size: 14px; }
+  .cam-row.primary { margin-top: 8px; font-size: 10.5px; gap: 6px; }
+  .gchip { display: none !important; }
   .right-ctl { width: 156px; bottom: 62px; right: 8px; gap: 5px; }
   .theme-switch button { font-size: 9.5px; }
   .upload-btn { padding: 7px 8px; gap: 6px; }
@@ -730,7 +712,7 @@ kbd {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .aurora, .cam-idle-glyph { animation: none !important; }
+  .aurora { animation: none !important; }
   * { scroll-behavior: auto !important; }
 }
 

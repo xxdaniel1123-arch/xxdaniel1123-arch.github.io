@@ -12,7 +12,7 @@
   <link rel="dns-prefetch" href="https://jsd.onmicrosoft.cn">
   <link rel="dns-prefetch" href="https://gcore.jsdelivr.net">
   <link rel="dns-prefetch" href="https://fastly.jsdelivr.net">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=gesture-ui-1">
 </head>
 <body data-mode="intro">
 
@@ -130,22 +130,19 @@
     </div>
   </aside>
 
-  <!-- ───────── Live camera card, bottom-left (ref 1's signature) ───────── -->
-  <aside id="cameraCard" class="camera-card" aria-label="手势摄像头">
-    <div class="cam-frame" id="camFrame">
-      <video id="camVideo" autoplay muted playsinline></video>
-      <canvas id="camOverlay" aria-hidden="true"></canvas>
-      <button id="camStop" class="cam-stop" type="button" title="关闭摄像头（释放权限立即停止画面）" aria-label="关闭摄像头">✕</button>
-      <div class="cam-idle" id="camIdle">
-        <div class="cam-idle-glyph" aria-hidden="true">✋</div>
-        <button id="camEnable" class="cam-enable" type="button">开启手势摄像头</button>
-        <small>画面只在本机处理 · 不上传</small>
-      </div>
-      <div class="cam-private" id="camPrivate">ON-DEVICE</div>
-    </div>
+  <!-- ───────── Private gesture control, bottom-left ─────────
+       The camera is only a local sensor for hand tracking. Its video is kept
+       off-screen and never shown; this compact card is the only UI it needs. -->
+  <aside id="cameraCard" class="camera-card" aria-label="手势控制">
+    <video id="camVideo" class="cam-source" autoplay muted playsinline aria-hidden="true"></video>
     <div class="cam-meta">
-      <div class="cam-row"><span class="dot" id="camDot"></span><span id="camStatus">Camera off</span><span class="cam-note">只在本机处理</span></div>
-      <div class="cam-row second"><span id="handStatus">开启后即可隔空控树</span><span id="gestureChip" class="gchip">No gesture</span></div>
+      <button id="camEnable" class="cam-enable" type="button" title="开启本机手势识别（画面不会显示，也不会上传）" aria-pressed="false">
+        <span class="cam-enable-ico" aria-hidden="true">✋</span><span id="camEnableLabel">开启手势摄像头</span>
+      </button>
+      <div class="cam-row primary">
+        <span class="dot" id="camDot"></span><span id="handStatus" role="status" aria-live="polite">开启后即可手势控树</span><span id="gestureChip" class="gchip">No gesture</span>
+      </div>
+      <div class="cam-row secondary"><span id="camStatus">手势未开启</span><span class="cam-note">只在本机处理 · 不上传</span></div>
     </div>
     <div class="cam-progress" id="camProgress" aria-hidden="true"><i id="camProgressFill"></i></div>
   </aside>
@@ -156,7 +153,7 @@
       <button id="helpClose" class="modal-x" type="button" aria-label="关闭">×</button>
       <div class="eyebrow">HOW TO PLAY</div>
       <h2 id="helpTitle">隔空点亮你的<span class="hl">星愿圣诞树</span></h2>
-      <p class="lead">把一只手自然地举到摄像头前（保持 50–70 cm 距离，光线充足更好）。镜头自动识别 6 种手势，屏幕左下角会实时显示识别结果——就像参考里的「左下角」，那是整个魔法的手势开关。</p>
+      <p class="lead">开启左下角的手势开关后，把一只手自然地举到摄像头前（保持 50–70 cm 距离，光线充足更好）。镜头只在本机自动识别 6 种手势，画面不会显示在屏幕上；识别到手势时，左下角会轻轻亮起作为回应。</p>
       <p class="lead theme-lead"><b>三种画风，各有魔法：</b><span class="t-rose">玫瑰星河</span>里花瓣随掌心盛开，<span class="t-aurora">极光烟花</span>里星屑化作极光与焰火，<span class="t-pine">松雪鎏金</span>里实体松树披着暖金灯火、随你转动——同一个手势，三场不同的梦。</p>
       <div class="help-grid">
         <div class="help-cell"><span class="hc-ico">🖐</span><div><b>张开手掌</b><small>展开星河（Open palm）</small></div></div>
@@ -177,7 +174,7 @@
         </div>
         <div>
           <h3>隐私 · 全程本机</h3>
-          <p>手部识别使用 MediaPipe Hand Landmarker。模型与推理引擎首次会从公共 CDN 下载（失败时自动改用随站点打包的本地副本），下载后即缓存；画面只在本机推理并实时绘制关键点，不录制、不保存、不上传。关闭页面即释放摄像头。按 <kbd>M</kbd> 可随时开关摄像头。</p>
+          <p>手部识别使用 MediaPipe Hand Landmarker。模型与推理引擎首次会从公共 CDN 下载（失败时自动改用随站点打包的本地副本），下载后即缓存；摄像头画面只在后台供本机推理，不在页面显示、不录制、不保存、不上传。开启后即可隔空手势操作；关闭页面即释放摄像头，按 <kbd>M</kbd> 或再点一次左下角按钮可随时关闭。</p>
         </div>
       </div>
         <div class="modal-foot">背景音乐（循环播放）会随开场自动尝试响起；若浏览器限制自动播放，轻触屏幕任意处就会响起，也可点 ♪ 音乐或按 <kbd>S</kbd> 开关。手势提示音为页面实时合成。</div>
@@ -185,6 +182,6 @@
   </div>
 
   <audio id="bgm" src="assets/music/fukong-de-xin.mp3" preload="metadata" loop playsinline aria-hidden="true"></audio>
-  <script type="module" src="assets/app.bundle.js?v=b51b2b8"></script>
+  <script type="module" src="assets/app.bundle.js?v=gesture-ui-1"></script>
 </body>
 </html>

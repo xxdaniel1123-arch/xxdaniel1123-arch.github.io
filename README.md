@@ -27,6 +27,7 @@
 
 - `studio/`：制作台静态页与浏览器 bundle
 - `gift/`：互动礼物页、三套主题、手势识别资源
+- 礼物页左下角只保留「开启手势摄像头」开关，不显示摄像头自拍画面或关键点。开启后按钮变绿并提示「手势已开启 · 可以隔空控树了」；摄像头仅在本机后台用于手势识别，不录制、不上传，再点一次或按 `M` 可关闭。
 - `.nojekyll`：让 GitHub Pages 原样发布资源
 
 技术实现：Deed.page 静态托管适配、紧凑 WebP 打包、二维码生成、同链接更新与刷新恢复都在 `noel-studio/studio/studio.js`；浏览器端读取逻辑在 `noel-studio/gift/js/gift-config.js`。发布前请以 GitHub Pages 线上验收为准。
