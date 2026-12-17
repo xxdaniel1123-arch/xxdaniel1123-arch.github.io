@@ -1,6 +1,6 @@
 /* ══════════════════════════════════════════════════════════════════════
    NOEL · Christmas dressing for the live tree
-   Holly, glass baubles, a ribbon bow and warm fairy-light details.
+   Holly, glass baubles and a ribbon bow.
    Purely ornamental: everything here is aria-hidden and ignores pointer input.
    ══════════════════════════════════════════════════════════════════════ */
 
@@ -139,24 +139,13 @@ body.intro-done .noel-trim { opacity: 1; }
 }
 .mini-actions button:hover { color: #fff8e8; background: linear-gradient(180deg, rgba(115, 38, 49, .84), rgba(60, 22, 31, .86)); border-color: rgba(255, 224, 164, .38); }
 
-/* ── Bottom gesture guide: a dark spruce mantel edged with fairy lights ─ */
+/* ── Bottom gesture guide: a dark spruce mantel ──────────────────────── */
 .guide {
   border-top-color: rgba(246, 216, 150, .28);
   background:
     radial-gradient(72% 170% at 50% 108%, rgba(110, 31, 43, .28), transparent 64%),
     linear-gradient(180deg, rgba(7, 32, 26, .56) 0%, rgba(4, 21, 22, .92) 45%, rgba(2, 11, 14, .985) 100%);
   box-shadow: 0 -12px 34px rgba(0, 0, 0, .17), inset 0 1px 0 rgba(255, 231, 177, .05);
-}
-.guide::before {
-  content: ""; position: absolute; z-index: 0; left: 0; right: 0; top: 1px; height: 6px;
-  pointer-events: none; background-repeat: repeat-x;
-  background-image:
-    radial-gradient(circle, #ffe8ae 0 1.8px, rgba(255, 222, 147, .48) 2.6px, transparent 4.7px),
-    radial-gradient(circle, #ff8c83 0 1.7px, rgba(255, 120, 110, .42) 2.5px, transparent 4.5px),
-    radial-gradient(circle, #fff0bd 0 1.6px, rgba(255, 234, 170, .4) 2.4px, transparent 4.3px),
-    radial-gradient(circle, #9aebcd 0 1.6px, rgba(124, 228, 191, .37) 2.4px, transparent 4.2px);
-  background-size: 48px 6px;
-  background-position: 6px 0, 18px 0, 30px 0, 42px 0;
 }
 .guide-title, .guide-item { position: relative; z-index: 1; }
 .guide { gap: 0; }
@@ -199,7 +188,6 @@ body.intro-done .noel-trim { opacity: 1; }
   .theme-switch button { gap: 3px; font-size: 9.5px; letter-spacing: .01em; }
   .theme-switch button::before { width: 5px; height: 5px; }
   .up-ico { width: 22px; height: 22px; font-size: 12px; }
-  .guide::before { background-position: 3px 0, 13px 0, 23px 0, 33px 0; }
   .flake-b { display: none; }
   .flake-a { left: 5vw; top: 24vh; }
 }

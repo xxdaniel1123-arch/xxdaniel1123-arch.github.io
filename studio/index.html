@@ -3,14 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3ecdf">
+  <meta name="theme-color" content="#12372d">
   <title>NOEL Studio · 星愿礼物工坊</title>
   <meta name="description" content="做一棵只属于 TA 的星愿圣诞树：换上你们的照片、写下想说的话，生成可以发给好朋友的专属链接。">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='82' font-size='88' fill='%23c44932'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="studio-christmas.css?v=noel-xmas-1">
 </head>
 <body>
   <div class="ambient" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><i class="grain"></i></div>
+
+  <!-- Hand-drawn Christmas botanicals, shared by the paper desk and the evergreen night. -->
+  <svg class="xmas-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="nx-red" cx="30%" cy="22%" r="82%">
+        <stop offset="0" stop-color="#ff9384"/><stop offset=".3" stop-color="#d84348"/><stop offset=".63" stop-color="#a02532"/><stop offset="1" stop-color="#561021"/>
+      </radialGradient>
+      <radialGradient id="nx-gold" cx="30%" cy="22%" r="84%">
+        <stop offset="0" stop-color="#fff7db"/><stop offset=".3" stop-color="#f4d18c"/><stop offset=".67" stop-color="#cb9246"/><stop offset="1" stop-color="#7d4c19"/>
+      </radialGradient>
+      <linearGradient id="nx-leaf" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#77b97a"/><stop offset=".5" stop-color="#2e7e5c"/><stop offset="1" stop-color="#154e3e"/>
+      </linearGradient>
+      <linearGradient id="nx-bow" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ec5d67"/><stop offset=".46" stop-color="#b72637"/><stop offset="1" stop-color="#6b1222"/>
+      </linearGradient>
+      <symbol id="nx-holly" viewBox="0 0 96 44">
+        <path d="M48 24 C61 25 74 28 92 31" fill="none" stroke="#c99b5e" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M53 24 C47 21 40 15 31 8 C45 7 54 12 58 21 Z" fill="url(#nx-leaf)" stroke="#c4e8ab" stroke-opacity=".42" stroke-width=".7"/>
+        <path d="M53 24 C51 14 42 8 25 7 C29 12 31 14 35 16 C29 16 24 17 17 21 C25 23 30 24 34 25 C29 27 25 30 21 35 C36 35 48 31 53 24 Z" fill="url(#nx-leaf)" stroke="#c4e8ab" stroke-opacity=".42" stroke-width=".7"/>
+        <path d="M51 25 C55 14 67 8 87 8 C81 12 78 16 75 18 C82 18 88 21 93 26 C77 28 62 28 51 25 Z" fill="url(#nx-leaf)" stroke="#c4e8ab" stroke-opacity=".42" stroke-width=".7"/>
+        <path d="M53 26 C59 31 65 36 76 39 C64 39 55 34 50 27 Z" fill="#25654c" stroke="#c4e8ab" stroke-opacity=".3" stroke-width=".7"/>
+        <g fill="url(#nx-red)" stroke="#ffb2a0" stroke-opacity=".38" stroke-width=".7">
+          <circle cx="49" cy="23" r="4.7"/><circle cx="56" cy="27" r="4.3"/><circle cx="48" cy="30" r="4"/>
+        </g>
+        <g fill="#fff" opacity=".5"><circle cx="47.6" cy="21.4" r="1"/><circle cx="54.8" cy="25.5" r=".85"/></g>
+      </symbol>
+      <symbol id="nx-flake" viewBox="0 0 48 48">
+        <g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <path d="M24 3v42M6.8 13.5l34.4 21M6.8 34.5l34.4-21"/>
+          <path d="M19 7l5 4 5-4M19 41l5-4 5 4M8.3 18l1.5 5.5-5.2 3M39.7 30l-1.5-5.5 5.2-3M8.3 30l1.5-5.5-5.2-3M39.7 18l-1.5 5.5 5.2 3"/>
+        </g>
+        <circle cx="24" cy="24" r="1.8" fill="currentColor"/>
+      </symbol>
+      <symbol id="nx-ribbon" viewBox="0 0 100 48">
+        <path d="M50 31C37 28 19 20 10 9C5 18 10 29 23 34C32 37 42 35 50 31Z" fill="url(#nx-bow)" stroke="#ffc6a8" stroke-opacity=".4" stroke-width=".8"/>
+        <path d="M50 31C63 28 81 20 90 9C95 18 90 29 77 34C68 37 58 35 50 31Z" fill="url(#nx-bow)" stroke="#ffc6a8" stroke-opacity=".4" stroke-width=".8"/>
+        <path d="M47 31C35 34 25 37 20 46C28 46 38 41 48 35Z" fill="#9e2234"/>
+        <path d="M53 31C65 34 75 37 80 46C72 46 62 41 52 35Z" fill="#9e2234"/>
+        <path d="M45 31C36 29 24 24 15 15M55 31C64 29 76 24 85 15" fill="none" stroke="#ffb7a4" stroke-opacity=".48" stroke-width="1.1" stroke-linecap="round"/>
+        <path d="M50 23l5 6 7 .7-5.3 4.7 1.6 7-7.2-4-7.2 4 1.6-7-5.3-4.7 7-.7z" fill="url(#nx-gold)" stroke="#8b5522" stroke-width=".6"/>
+        <circle cx="48.5" cy="30" r="1.7" fill="#fff2c2" opacity=".65"/>
+      </symbol>
+    </defs>
+  </svg>
 
   <header class="app-header">
     <a class="brand" href="/studio/" aria-label="NOEL Studio 首页">
@@ -33,6 +79,17 @@
   <main class="workspace">
     <!-- ═══════════════════════════ LEFT · EDITOR ═══════════════════════════ -->
     <aside class="panel" id="panel" aria-label="礼物内容编辑">
+      <div class="xmas-paper" aria-hidden="true">
+        <svg class="xmas-paper-flake pf-a" viewBox="0 0 48 48"><use href="#nx-flake"/></svg>
+        <svg class="xmas-paper-flake pf-b" viewBox="0 0 48 48"><use href="#nx-flake"/></svg>
+        <div class="xmas-holly-cluster holly-hero">
+          <svg class="xmas-holly h1" viewBox="0 0 96 44"><use href="#nx-holly"/></svg>
+          <svg class="xmas-holly h2" viewBox="0 0 96 44"><use href="#nx-holly"/></svg>
+          <svg class="xmas-holly h3" viewBox="0 0 96 44"><use href="#nx-holly"/></svg>
+          <i class="xmas-berry b1"></i><i class="xmas-berry b2"></i><i class="xmas-berry b3"></i>
+        </div>
+        <svg class="xmas-holly-cluster holly-foot" viewBox="0 0 160 96"><use href="#nx-holly"/></svg>
+      </div>
       <div class="panel-intro">
         <div class="intro-top">
           <div class="kicker">圣诞礼物工作室 <span>· 2026 冬季</span></div>
@@ -171,6 +228,13 @@
     <!-- ═══════════════════════════ RIGHT · LIVE STAGE ═══════════════════════════ -->
     <section class="stage" aria-label="礼物实时预览">
       <div class="stage-top">
+        <div class="xmas-night" aria-hidden="true">
+          <svg class="xmas-night-flake nf-a" viewBox="0 0 48 48"><use href="#nx-flake"/></svg>
+          <svg class="xmas-night-flake nf-b" viewBox="0 0 48 48"><use href="#nx-flake"/></svg>
+          <svg class="xmas-night-flake nf-c" viewBox="0 0 48 48"><use href="#nx-flake"/></svg>
+          <svg class="xmas-night-flake nf-d" viewBox="0 0 48 48"><use href="#nx-flake"/></svg>
+          <svg class="xmas-night-bow" viewBox="0 0 100 48"><use href="#nx-ribbon"/></svg>
+        </div>
         <div>
           <div class="kicker">实时预览 <span class="live-tick"><i></i>正在同步</span></div>
           <h2 id="previewTitle">小满的星愿圣诞</h2>
